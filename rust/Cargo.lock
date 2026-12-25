@@ -503,7 +503,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7147a9d851a0585516221f3039835981230470a663a913c6fbfbc95df094205e"
 dependencies = [
  "aylis-3d",
- "aylis-build",
+ "aylis-build 0.26.0",
  "aylis-controls",
  "aylis-controls-system",
  "aylis-core",
@@ -570,6 +570,15 @@ name = "aylis-build"
 version = "0.26.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c989d5be665af6f840d5dbb9bdcf1718e50b6fe9648b8c3c507695ed17742e4b"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "aylis-build"
+version = "0.30.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ec9890e51597f07ca56005ad3c63f7aca6cb79af0726ae5da740d01c31441bf6"
 dependencies = [
  "serde_json",
 ]
@@ -849,7 +858,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5aaa3ed9ee0cf0c5bc3fc421447dfaacf596baf065976e076e4144fd98f40581"
 dependencies = [
  "aylis-api",
- "aylis-build",
+ "aylis-build 0.26.0",
  "aylis-core",
  "aylis-json",
  "aylis-vector",
@@ -2934,7 +2943,7 @@ name = "muralha"
 version = "1.0.0"
 dependencies = [
  "aylis",
- "aylis-build",
+ "aylis-build 0.30.1",
  "chrono",
  "serde",
  "serde_json",

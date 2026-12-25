@@ -37,7 +37,7 @@ dev = ["aylis/dev"]
 
 # Embute forms, temas e assets no executável (e o ícone no .exe do Windows).
 [build-dependencies]
-aylis-build = { version = "0.26.0" }
+aylis-build = { version = "0.30.1" }
 
 # O Aylis e as outras dependências otimizados mesmo no modo de depuração: a rolagem e as
 # animações acompanham o monitor. O código do app continua depurável.
