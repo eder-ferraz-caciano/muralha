@@ -1,0 +1,236 @@
+# aylis-icons 1
+# title: Material Symbols (Outlined)
+# license: Apache-2.0 (Google)
+# view: 0 -960 960 960
+#| Apache License
+#|                            Version 2.0, January 2004
+#|                         http://www.apache.org/licenses/
+#| 
+#|    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+#| 
+#|    1. Definitions.
+#| 
+#|       "License" shall mean the terms and conditions for use, reproduction,
+#|       and distribution as defined by Sections 1 through 9 of this document.
+#| 
+#|       "Licensor" shall mean the copyright owner or entity authorized by
+#|       the copyright owner that is granting the License.
+#| 
+#|       "Legal Entity" shall mean the union of the acting entity and all
+#|       other entities that control, are controlled by, or are under common
+#|       control with that entity. For the purposes of this definition,
+#|       "control" means (i) the power, direct or indirect, to cause the
+#|       direction or management of such entity, whether by contract or
+#|       otherwise, or (ii) ownership of fifty percent (50%) or more of the
+#|       outstanding shares, or (iii) beneficial ownership of such entity.
+#| 
+#|       "You" (or "Your") shall mean an individual or Legal Entity
+#|       exercising permissions granted by this License.
+#| 
+#|       "Source" form shall mean the preferred form for making modifications,
+#|       including but not limited to software source code, documentation
+#|       source, and configuration files.
+#| 
+#|       "Object" form shall mean any form resulting from mechanical
+#|       transformation or translation of a Source form, including but
+#|       not limited to compiled object code, generated documentation,
+#|       and conversions to other media types.
+#| 
+#|       "Work" shall mean the work of authorship, whether in Source or
+#|       Object form, made available under the License, as indicated by a
+#|       copyright notice that is included in or attached to the work
+#|       (an example is provided in the Appendix below).
+#| 
+#|       "Derivative Works" shall mean any work, whether in Source or Object
+#|       form, that is based on (or derived from) the Work and for which the
+#|       editorial revisions, annotations, elaborations, or other modifications
+#|       represent, as a whole, an original work of authorship. For the purposes
+#|       of this License, Derivative Works shall not include works that remain
+#|       separable from, or merely link (or bind by name) to the interfaces of,
+#|       the Work and Derivative Works thereof.
+#| 
+#|       "Contribution" shall mean any work of authorship, including
+#|       the original version of the Work and any modifications or additions
+#|       to that Work or Derivative Works thereof, that is intentionally
+#|       submitted to Licensor for inclusion in the Work by the copyright owner
+#|       or by an individual or Legal Entity authorized to submit on behalf of
+#|       the copyright owner. For the purposes of this definition, "submitted"
+#|       means any form of electronic, verbal, or written communication sent
+#|       to the Licensor or its representatives, including but not limited to
+#|       communication on electronic mailing lists, source code control systems,
+#|       and issue tracking systems that are managed by, or on behalf of, the
+#|       Licensor for the purpose of discussing and improving the Work, but
+#|       excluding communication that is conspicuously marked or otherwise
+#|       designated in writing by the copyright owner as "Not a Contribution."
+#| 
+#|       "Contributor" shall mean Licensor and any individual or Legal Entity
+#|       on behalf of whom a Contribution has been received by Licensor and
+#|       subsequently incorporated within the Work.
+#| 
+#|    2. Grant of Copyright License. Subject to the terms and conditions of
+#|       this License, each Contributor hereby grants to You a perpetual,
+#|       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+#|       copyright license to reproduce, prepare Derivative Works of,
+#|       publicly display, publicly perform, sublicense, and distribute the
+#|       Work and such Derivative Works in Source or Object form.
+#| 
+#|    3. Grant of Patent License. Subject to the terms and conditions of
+#|       this License, each Contributor hereby grants to You a perpetual,
+#|       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+#|       (except as stated in this section) patent license to make, have made,
+#|       use, offer to sell, sell, import, and otherwise transfer the Work,
+#|       where such license applies only to those patent claims licensable
+#|       by such Contributor that are necessarily infringed by their
+#|       Contribution(s) alone or by combination of their Contribution(s)
+#|       with the Work to which such Contribution(s) was submitted. If You
+#|       institute patent litigation against any entity (including a
+#|       cross-claim or counterclaim in a lawsuit) alleging that the Work
+#|       or a Contribution incorporated within the Work constitutes direct
+#|       or contributory patent infringement, then any patent licenses
+#|       granted to You under this License for that Work shall terminate
+#|       as of the date such litigation is filed.
+#| 
+#|    4. Redistribution. You may reproduce and distribute copies of the
+#|       Work or Derivative Works thereof in any medium, with or without
+#|       modifications, and in Source or Object form, provided that You
+#|       meet the following conditions:
+#| 
+#|       (a) You must give any other recipients of the Work or
+#|           Derivative Works a copy of this License; and
+#| 
+#|       (b) You must cause any modified files to carry prominent notices
+#|           stating that You changed the files; and
+#| 
+#|       (c) You must retain, in the Source form of any Derivative Works
+#|           that You distribute, all copyright, patent, trademark, and
+#|           attribution notices from the Source form of the Work,
+#|           excluding those notices that do not pertain to any part of
+#|           the Derivative Works; and
+#| 
+#|       (d) If the Work includes a "NOTICE" text file as part of its
+#|           distribution, then any Derivative Works that You distribute must
+#|           include a readable copy of the attribution notices contained
+#|           within such NOTICE file, excluding those notices that do not
+#|           pertain to any part of the Derivative Works, in at least one
+#|           of the following places: within a NOTICE text file distributed
+#|           as part of the Derivative Works; within the Source form or
+#|           documentation, if provided along with the Derivative Works; or,
+#|           within a display generated by the Derivative Works, if and
+#|           wherever such third-party notices normally appear. The contents
+#|           of the NOTICE file are for informational purposes only and
+#|           do not modify the License. You may add Your own attribution
+#|           notices within Derivative Works that You distribute, alongside
+#|           or as an addendum to the NOTICE text from the Work, provided
+#|           that such additional attribution notices cannot be construed
+#|           as modifying the License.
+#| 
+#|       You may add Your own copyright statement to Your modifications and
+#|       may provide additional or different license terms and conditions
+#|       for use, reproduction, or distribution of Your modifications, or
+#|       for any such Derivative Works as a whole, provided Your use,
+#|       reproduction, and distribution of the Work otherwise complies with
+#|       the conditions stated in this License.
+#| 
+#|    5. Submission of Contributions. Unless You explicitly state otherwise,
+#|       any Contribution intentionally submitted for inclusion in the Work
+#|       by You to the Licensor shall be under the terms and conditions of
+#|       this License, without any additional terms or conditions.
+#|       Notwithstanding the above, nothing herein shall supersede or modify
+#|       the terms of any separate license agreement you may have executed
+#|       with Licensor regarding such Contributions.
+#| 
+#|    6. Trademarks. This License does not grant permission to use the trade
+#|       names, trademarks, service marks, or product names of the Licensor,
+#|       except as required for reasonable and customary use in describing the
+#|       origin of the Work and reproducing the content of the NOTICE file.
+#| 
+#|    7. Disclaimer of Warranty. Unless required by applicable law or
+#|       agreed to in writing, Licensor provides the Work (and each
+#|       Contributor provides its Contributions) on an "AS IS" BASIS,
+#|       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+#|       implied, including, without limitation, any warranties or conditions
+#|       of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+#|       PARTICULAR PURPOSE. You are solely responsible for determining the
+#|       appropriateness of using or redistributing the Work and assume any
+#|       risks associated with Your exercise of permissions under this License.
+#| 
+#|    8. Limitation of Liability. In no event and under no legal theory,
+#|       whether in tort (including negligence), contract, or otherwise,
+#|       unless required by applicable law (such as deliberate and grossly
+#|       negligent acts) or agreed to in writing, shall any Contributor be
+#|       liable to You for damages, including any direct, indirect, special,
+#|       incidental, or consequential damages of any character arising as a
+#|       result of this License or out of the use or inability to use the
+#|       Work (including but not limited to damages for loss of goodwill,
+#|       work stoppage, computer failure or malfunction, or any and all
+#|       other commercial damages or losses), even if such Contributor
+#|       has been advised of the possibility of such damages.
+#| 
+#|    9. Accepting Warranty or Additional Liability. While redistributing
+#|       the Work or Derivative Works thereof, You may choose to offer,
+#|       and charge a fee for, acceptance of support, warranty, indemnity,
+#|       or other liability obligations and/or rights consistent with this
+#|       License. However, in accepting such obligations, You may act only
+#|       on Your own behalf and on Your sole responsibility, not on behalf
+#|       of any other Contributor, and only if You agree to indemnify,
+#|       defend, and hold each Contributor harmless for any liability
+#|       incurred by, or claims asserted against, such Contributor by reason
+#|       of your accepting any such warranty or additional liability.
+#| 
+#|    END OF TERMS AND CONDITIONS
+#| 
+#|    APPENDIX: How to apply the Apache License to your work.
+#| 
+#|       To apply the Apache License to your work, attach the following
+#|       boilerplate notice, with the fields enclosed by brackets "[]"
+#|       replaced with your own identifying information. (Don't include
+#|       the brackets!)  The text should be enclosed in the appropriate
+#|       comment syntax for the file format. We also recommend that a
+#|       file or class name and description of purpose be included on the
+#|       same "printed page" as the copyright notice for easier
+#|       identification within third-party archives.
+#| 
+#|    Copyright [yyyy] [name of copyright owner]
+#| 
+#|    Licensed under the Apache License, Version 2.0 (the "License");
+#|    you may not use this file except in compliance with the License.
+#|    You may obtain a copy of the License at
+#| 
+#|        http://www.apache.org/licenses/LICENSE-2.0
+#| 
+#|    Unless required by applicable law or agreed to in writing, software
+#|    distributed under the License is distributed on an "AS IS" BASIS,
+#|    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+#|    See the License for the specific language governing permissions and
+#|    limitations under the License.
+block	M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-140q61.01 0 117.51-20.5Q654-181 699-220L220-699q-38 46-59 102.17T140-480q0 142.37 98.81 241.19Q337.63-140 480-140Zm259-121q37-45 59-101.49 22-56.5 22-117.51 0-142.38-98.81-241.19T480-820q-60.66 0-116.83 21T261-739l478 478ZM480-480Z
+bolt	m393-165 279-335H492l36-286-253 366h154l-36 255Zm-73 85 40-280H160l360-520h80l-40 320h240L400-80h-80Zm154-396Z
+check	M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z
+checklist	M222-214 80-356l42-42 100 99 179-179 42 43-221 221Zm0-320L80-676l42-42 100 99 179-179 42 43-221 221Zm298 244v-60h360v60H520Zm0-320v-60h360v60H520Z
+code	M320-242 80-482l242-242 43 43-199 199 197 197-43 43Zm318 2-43-43 199-199-197-197 43-43 240 240-242 242Z
+coronavirus	M450-80q-8 0-14-6t-6-14q0-8 6-14t14-6h10v-91q-45-5-85-21.5T303-276l-64 64 8 8q5 5 6.5 12.5T247-176q-6 6-14 6t-14-6l-43-42q-6-6-6-14t6-15q6-6 13.5-6t15.5 7l6 6 64-64q-26-33-42.5-72T211-460h-91v10q0 8-6 14t-14 6q-8 0-14-6t-6-14v-60q0-8 6-14t14-6q8 0 14 6t6 14v10h91q5-45 21.5-84t42.5-72l-64-64-7 7q-6 6-14 6t-14-6q-6-6-6-14.5t6-14.5l42-42q6-6 14.5-6t14.5 6q6 5 6 13.5t-6 13.5l-8 8 64 64q33-26 72-42.5t84-21.5v-91h-9q-8 0-14-6t-6-14q0-8 6-14t14-6h60q8 0 14 6t6 14q0 8-6 14t-14 6h-10v91q45 5 84 21.5t72 42.5l64-64-6-6q-7-6-7.5-14t6.5-15q6-6 14-6t14 6l44 44q6 6 5.5 13.5T784-713q-6 6-14 5t-15-7l-6-6-64 64q26 33 42.5 72.5T749-500h91v-10q0-8 6-14t14-6q8 0 14 6t6 14v60q0 8-6 14t-14 6q-8 0-14-6t-6-14v-10h-91q-5 45-21.5 84.5T685-303l64 64 7-7q6-6 14-6.5t14 5.5q6 6 6 14.5t-6 14.5l-42 42q-6 6-14.5 6t-14.5-6q-7-7-6-14.5t5-12.5l8-8-64-64q-33 26-72 43t-84 22v90h10q8 0 14 6t6 14q0 8-6 14t-14 6h-60Zm30-190q88 0 149-61.5T690-480q0-88-61-149t-149-61q-87 0-148.5 61T270-480q0 87 61.5 148.5T480-270Zm-49-69q9-9 9-21t-9-21q-9-9-21-9t-21 9q-9 9-9 21t9 21q9 9 21 9t21-9Zm119 9q13 0 21.5-9t8.5-21q0-12-8.5-21t-21.5-9q-12 0-21 9t-9 21q0 12 9 21t21 9ZM340-450q13 0 21.5-9t8.5-21q0-12-8.5-21t-21.5-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm161-9q9-9 9-21t-9-21q-9-9-21-9t-21 9q-9 9-9 21t9 21q9 9 21 9t21-9Zm119 9q13 0 21.5-9t8.5-21q0-12-8.5-21t-21.5-9q-12 0-21 9t-9 21q0 12 9 21t21 9ZM431-579q9-9 9-21t-9-21q-9-9-21-9t-21 9q-9 9-9 21t9 21q9 9 21 9t21-9Zm119 9q13 0 21.5-9t8.5-21q0-12-8.5-21t-21.5-9q-12 0-21 9t-9 21q0 12 9 21t21 9Zm-70 90Z
+dns	M286.88-717q-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62 14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5Zm0 414q-20.88 0-35.38 14.62-14.5 14.62-14.5 35.5 0 20.88 14.62 35.38 14.62 14.5 35.5 14.5 20.88 0 35.38-14.62 14.5-14.62 14.5-35.5 0-20.88-14.62-35.38-14.62-14.5-35.5-14.5ZM154-839h651q16 0 25.5 9.5t9.5 25.81V-535q0 17.42-9.5 29.21T805-494H154q-15 0-24.5-11.79T120-535v-268.69q0-16.31 9.5-25.81T154-839Zm26 60v225h600v-225H180Zm-26 353h647q15 0 27 12.5t12 28.53V-121q0 20-12 30.5T801-80H159q-16 0-27.5-10.5T120-121v-263.97q0-16.03 9.5-28.53T154-426Zm26 60v226h600v-226H180Zm0-413v225-225Zm0 413v226-226Z
+done_all	M294-242 70-466l43-43 181 181 43 43-43 43Zm170 0L240-466l43-43 181 181 384-384 43 43-427 427Zm0-170-43-43 257-257 43 43-257 257Z
+emergency	M426-136v-250L210-261l-55-93 217-126-216-125 54-93 216 125v-251h108v251l216-125 54 93-216 125 217 126-55 93-216-125v250H426Z
+fact_check	M132-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h696q24 0 42 18t18 42v600q0 24-18 42t-42 18H132Zm0-60h696v-600H132v600Zm68-100h200v-80H200v80Zm382-80 198-198-57-57-141 142-57-57-56 57 113 113Zm-382-80h200v-80H200v80Zm0-160h200v-80H200v80Zm-68 420v-600 600Z
+folder_shared	M439-290h320v-19q0-42-42.5-68.5T599-404q-75 0-117.5 26.5T439-309v19Zm211.5-195.42q21.5-21.42 21.5-51.5t-21.42-51.58q-21.42-21.5-51.5-21.5t-51.58 21.42q-21.5 21.42-21.5 51.5t21.42 51.58q21.42 21.5 51.5 21.5t51.58-21.42ZM140-160q-24 0-42-18.5T80-220v-520q0-23 18-41.5t42-18.5h281l60 60h339q23 0 41.5 18.5T880-680v460q0 23-18.5 41.5T820-160H140Zm0-60h680v-460H456l-60-60H140v520Zm0 0v-520 520Z
+health_and_safety	M440-360h80v-100h100v-80H520v-100h-80v100H340v80h100v100Zm40 279q-140-35-230-162.5T160-523v-238l320-120 320 120v238q0 152-90 279.5T480-81Zm0-62q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z
+history	M477-120q-149 0-253-105.5T120-481h60q0 125 86 213t211 88q127 0 215-89t88-216q0-124-89-209.5T477-780q-68 0-127.5 31T246-667h105v60H142v-208h60v106q52-61 123.5-96T477-840q75 0 141 28t115.5 76.5Q783-687 811.5-622T840-482q0 75-28.5 141t-78 115Q684-177 618-148.5T477-120Zm128-197L451-469v-214h60v189l137 134-43 43Z
+home	M220-180h150v-250h220v250h150v-390L480-765 220-570v390Zm-60 60v-480l320-240 320 240v480H530v-250H430v250H160Zm320-353Z
+layers	M480-130 120-410l50-37 310 241 310-241 50 37-360 280Zm0-152L120-562l360-280 360 280-360 280Zm0-301Zm0 225 262-204-262-204-262 204 262 204Z
+manage_search	M80-200v-60h400v60H80Zm0-210v-60h200v60H80Zm0-210v-60h200v60H80Zm758 420L678-360q-26 20-56 30t-62 10q-83 0-141.5-58.5T360-520q0-83 58.5-141.5T560-720q83 0 141.5 58.5T760-520q0 32-10 62t-30 56l160 160-42 42ZM559.76-380Q618-380 659-420.76q41-40.77 41-99Q700-578 659.24-619q-40.77-41-99-41Q502-660 461-619.24q-41 40.77-41 99Q420-462 460.76-421q40.77 41 99 41Z
+policy	M480-80q-140-35-230-162.5T160-522v-238l320-120 320 120v238q0 78-21.5 154.5T703-225L563-359q-19 11-40.16 18-21.16 7-42.84 7-62 0-105.5-43T331-482.5q0-62.5 43.5-106T480-632q62 0 105.5 43.5T629-482q0 21-6 42t-19 38l88 84q24-43 36-96.5T740-522v-198.48L480-815l-260 94.52V-522q0 131 72.5 236.5T480.2-142q28.8-8 70.3-33t65.5-48l42 43q-35 32-83.5 60.5T480-80Zm63-339.5q26-25.5 26-63T542.8-546q-26.21-26-63-26-36.8 0-62.8 26t-26 63.5q0 37.5 26.2 63 26.21 25.5 63 25.5 36.8 0 62.8-25.5ZM479-484Z
+power_settings_new	M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-84 32-156.5T198-763l42 42q-47 46-73.5 108T140-480q0 141 99.5 240.5T480-140q142 0 241-99.5T820-480q0-71-26-133t-73-108l42-42q54 54 85.5 126.5T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm-30-360v-440h60v440h-60Z
+refresh	M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z
+restart_alt	M451-122q-123-10-207-101t-84-216q0-77 35.5-145T295-695l43 43q-56 33-87 90.5T220-439q0 100 66 173t165 84v60Zm60 0v-60q100-12 165-84.5T741-439q0-109-75.5-184.5T481-699h-20l60 60-43 43-133-133 133-133 43 43-60 60h20q134 0 227 93.5T801-439q0 125-83.5 216T511-122Z
+save	M840-683v503q0 24-18 42t-42 18H180q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h503l157 157Zm-60 27L656-780H180v600h600v-476ZM553.5-275.26q30.5-30.27 30.5-73.5 0-43.24-30.26-73.74-30.27-30.5-73.5-30.5-43.24 0-73.74 30.26-30.5 30.27-30.5 73.5 0 43.24 30.26 73.74 30.27 30.5 73.5 30.5 43.24 0 73.74-30.26ZM233-584h358v-143H233v143Zm-53-72v476-600 124Z
+search	M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z
+shield	M480-81q-140-35-230-162.5T160-523v-238l320-120 320 120v238q0 152-90 279.5T480-81Zm0-62q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z
+terminal	M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm0-60h680v-436H140v436Zm160-72-42-42 103-104-104-104 43-42 146 146-146 146Zm190 4v-60h220v60H490Z
+troubleshoot	M838-120 627-331q-40 32-91.5 51.5T430-260q-81 0-149-38.5T171-400h76q35 37 82 58.5T430-320q104 0 177-73.5T680-570q0-104-73-177t-177-73q-101 0-173.5 70T180-580h-60q4-125 93.5-212.5T430-880q129 0 219.5 90.5T740-570q0 54-19.5 105.5T669-373l211 211-42 42ZM397-400l-63-208-52 148H80v-60h160l66-190h60l61 204 43-134h60l60 120h30v60h-67l-47-94-50 154h-59Z
+tune	M427-120v-225h60v83h353v60H487v82h-60Zm-307-82v-60h247v60H120Zm187-166v-82H120v-60h187v-84h60v226h-60Zm120-82v-60h413v60H427Zm166-165v-225h60v82h187v60H653v83h-60Zm-473-83v-60h413v60H120Z
+undo	M259-200v-60h310q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l114 114-42 42-186-186 186-186 42 42-114 114h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H259Z
+usb	M428-100q-20-20-20-52 0-22 11-40t31-29v-111H302q-24 0-42-18t-18-42v-109q-20-9-31-26.61t-11-40.11Q200-600 220-620t52-20q32 0 52 20t20 52.41q0 22.59-11 40.09-11 17.5-31 26.5v109h148v-340h-80l110-149 110 149h-80v340h148v-104h-42v-144h144v144h-42v104q0 24-18 42t-42 18H510v111q19.95 10.65 30.97 29.83Q552-172 552-152q0 32-20 52t-52 20q-32 0-52-20Z
+verified	m346-60-76-130-151-31 17-147-96-112 96-111-17-147 151-31 76-131 134 62 134-62 77 131 150 31-17 147 96 111-96 112 17 147-150 31-77 130-134-62-134 62Zm27-79 107-45 110 45 67-100 117-30-12-119 81-92-81-94 12-119-117-28-69-100-108 45-110-45-67 100-117 28 12 119-81 94 81 92-12 121 117 28 70 100Zm107-341Zm-43 133 227-225-45-41-182 180-95-99-46 45 141 140Z
+verified_user	m436-347 228-228-42-41-183 183-101-101-44 44 142 143Zm44 266q-140-35-230-162.5T160-523v-238l320-120 320 120v238q0 152-90 279.5T480-81Zm0-62q115-38 187.5-143.5T740-523v-196l-260-98-260 98v196q0 131 72.5 236.5T480-143Zm0-337Z
+visibility	M600.5-379.5Q650-429 650-500t-49.5-120.5Q551-670 480-670t-120.5 49.5Q310-571 310-500t49.5 120.5Q409-330 480-330t120.5-49.5Zm-200-41Q368-453 368-500t32.5-79.5Q433-612 480-612t79.5 32.5Q592-547 592-500t-32.5 79.5Q527-388 480-388t-79.5-32.5ZM216-283Q98-366 40-500q58-134 176-217t264-83q146 0 264 83t176 217q-58 134-176 217t-264 83q-146 0-264-83Zm264-217Zm222.5 174.5Q804-391 857-500q-53-109-154.5-174.5T480-740q-121 0-222.5 65.5T102-500q54 109 155.5 174.5T480-260q121 0 222.5-65.5Z

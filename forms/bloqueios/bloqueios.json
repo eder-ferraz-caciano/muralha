@@ -1,0 +1,108 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmBloqueios",
+    "caption": "Bloqueios",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmBloqueios_show",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlBloqueiosTopo",
+        "style": "card",
+        "align": "top",
+        "height": 76,
+        "children": [
+          {
+            "class": "Button",
+            "name": "btnLerJournal",
+            "align": "right",
+            "width": 170,
+            "height": 36,
+            "icon": "material:manage_search",
+            "text": "Ler o registro",
+            "on_click": "btnLerJournal_click"
+          },
+          {
+            "class": "Label",
+            "name": "lblBloqueiosEstado",
+            "align": "client",
+            "style": "status",
+            "wrap": true,
+            "v_align": "leading",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlOrigens",
+        "style": "card",
+        "align": "right",
+        "width": 320,
+        "margins": [
+          12,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblOrigensRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Quem mais tentou"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdOrigens",
+            "align": "client",
+            "text": "—"
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlTentativas",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblTentativasRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Tentativas bloqueadas (só leitura)"
+          },
+          {
+            "class": "EmptyState",
+            "name": "estBloqueios",
+            "align": "client",
+            "icon": "material:shield",
+            "title": "Nada lido ainda",
+            "text": "Clique em \"Ler o registro\". Com o registro desligado, não há tentativas para mostrar."
+          },
+          {
+            "class": "Markdown",
+            "name": "mdTentativas",
+            "align": "client",
+            "visible": false,
+            "text": ""
+          }
+        ]
+      }
+    ]
+  }
+}

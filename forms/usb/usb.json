@@ -1,0 +1,154 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmUsb",
+    "caption": "USB",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmUsb_show",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlUsbTopo",
+        "style": "card",
+        "align": "top",
+        "height": 76,
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblUsbEstado",
+            "align": "client",
+            "style": "status",
+            "wrap": true,
+            "v_align": "leading",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlListaUsb",
+        "style": "card",
+        "align": "left",
+        "width": 420,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblListaUsbRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Dispositivos ligados agora"
+          },
+          {
+            "class": "ListBox",
+            "name": "lstUsb",
+            "align": "client",
+            "item_height": 48,
+            "on_change": "lstUsb_change"
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlUsbDetalhe",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          12,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblUsbTitulo",
+            "align": "top",
+            "height": 28,
+            "style": "title",
+            "text": ""
+          },
+          {
+            "class": "Panel",
+            "name": "pnlUsbBotoes",
+            "align": "bottom",
+            "height": 44,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnUsbBloquear",
+                "align": "right",
+                "width": 120,
+                "style": "secondary",
+                "icon": "material:block",
+                "text": "Bloquear",
+                "margins": [
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                "on_click": "btnUsbBloquear_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnUsbSempre",
+                "align": "right",
+                "width": 150,
+                "style": "secondary",
+                "icon": "material:verified",
+                "text": "Permitir sempre",
+                "margins": [
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                "on_click": "btnUsbSempre_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnUsbUmaVez",
+                "align": "right",
+                "width": 160,
+                "icon": "material:check",
+                "text": "Permitir uma vez",
+                "on_click": "btnUsbUmaVez_click"
+              }
+            ]
+          },
+          {
+            "class": "EmptyState",
+            "name": "estUsb",
+            "align": "client",
+            "icon": "material:usb",
+            "title": "USBGuard não encontrado",
+            "text": "O controle de USB usa o USBGuard do sistema. Veja ao lado como instalar."
+          },
+          {
+            "class": "Markdown",
+            "name": "mdUsb",
+            "text": "",
+            "align": "client",
+            "visible": false,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

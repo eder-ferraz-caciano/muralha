@@ -1,0 +1,130 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmPresets",
+    "caption": "Presets",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmPresets_show",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlListaPresets",
+        "style": "card",
+        "align": "left",
+        "width": 360,
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblListaPresetsRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Receitas seguras"
+          },
+          {
+            "class": "ListBox",
+            "name": "lstPresets",
+            "align": "client",
+            "item_height": 44,
+            "on_change": "lstPresets_change"
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlPreset",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblPresetTitulo",
+            "align": "top",
+            "height": 28,
+            "style": "title",
+            "text": ""
+          },
+          {
+            "class": "Label",
+            "name": "lblPresetDescricao",
+            "align": "top",
+            "height": 40,
+            "style": "status",
+            "wrap": true,
+            "v_align": "leading",
+            "text": ""
+          },
+          {
+            "class": "Panel",
+            "name": "pnlPresetPorta",
+            "align": "top",
+            "height": 64,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Edit",
+                "name": "edtPortaPreset",
+                "align": "left",
+                "width": 220,
+                "label": "Porta (TCP)",
+                "placeholder": "ex.: 5173",
+                "on_change": "edtPortaPreset_change"
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlPresetBotoes",
+            "align": "bottom",
+            "height": 44,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnAplicarPreset",
+                "align": "right",
+                "width": 190,
+                "text": "Revisar e aplicar",
+                "icon": "material:fact_check",
+                "on_click": "btnAplicarPreset_click"
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblPreviaRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "O que vai mudar",
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          },
+          {
+            "class": "Markdown",
+            "name": "mdPrevia",
+            "text": "",
+            "align": "client"
+          }
+        ]
+      }
+    ]
+  }
+}

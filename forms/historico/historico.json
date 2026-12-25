@@ -1,0 +1,106 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmHistorico",
+    "caption": "Histórico",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmHistorico_show",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlListaHistorico",
+        "style": "card",
+        "align": "left",
+        "width": 420,
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblListaHistoricoRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Mudanças feitas pelo Muralha"
+          },
+          {
+            "class": "ListBox",
+            "name": "lstHistorico",
+            "align": "client",
+            "item_height": 44,
+            "on_change": "lstHistorico_change"
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlRegistro",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblRegistroTitulo",
+            "align": "top",
+            "height": 28,
+            "style": "title",
+            "text": ""
+          },
+          {
+            "class": "Label",
+            "name": "lblRegistroQuando",
+            "align": "top",
+            "height": 20,
+            "style": "status",
+            "text": ""
+          },
+          {
+            "class": "Panel",
+            "name": "pnlRegistroBotoes",
+            "align": "bottom",
+            "height": 44,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnDesfazer",
+                "align": "right",
+                "width": 170,
+                "icon": "material:undo",
+                "text": "Desfazer",
+                "on_click": "btnDesfazer_click"
+              }
+            ]
+          },
+          {
+            "class": "EmptyState",
+            "name": "estHistorico",
+            "align": "client",
+            "icon": "material:history",
+            "title": "Nenhuma mudança ainda",
+            "text": "Tudo que o Muralha aplicar aparece aqui, com o botão de desfazer."
+          },
+          {
+            "class": "Markdown",
+            "name": "mdRegistro",
+            "text": "",
+            "align": "client",
+            "visible": false,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

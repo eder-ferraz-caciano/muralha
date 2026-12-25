@@ -1,0 +1,130 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmSsh",
+    "caption": "SSH",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmSsh_show",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlSshTopo",
+        "style": "card",
+        "align": "top",
+        "height": 96,
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlSshBotoes",
+            "align": "right",
+            "width": 470,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnSshCasa",
+                "align": "right",
+                "width": 200,
+                "style": "secondary",
+                "icon": "material:home",
+                "text": "Só para a rede de casa",
+                "margins": [
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                "on_click": "btnSshCasa_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnSshLigar",
+                "align": "right",
+                "width": 150,
+                "icon": "material:power_settings_new",
+                "text": "Ligar",
+                "on_click": "btnSshLigar_click"
+              },
+              {
+                "class": "CheckBox",
+                "name": "chkSshBoot",
+                "align": "bottom",
+                "height": 28,
+                "text": "Também ao iniciar o PC",
+                "checked": false
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblSshEstado",
+            "align": "client",
+            "style": "title",
+            "wrap": true,
+            "v_align": "center",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlSshQuem",
+        "style": "card",
+        "align": "right",
+        "width": 420,
+        "margins": [
+          12,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblSshQuemRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Quem alcança o SSH"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdSshQuem",
+            "align": "client",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlSshDetalhe",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblSshDetalheRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Estado e sugestões"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdSsh",
+            "align": "client",
+            "text": ""
+          }
+        ]
+      }
+    ]
+  }
+}

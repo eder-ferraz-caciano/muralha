@@ -1,0 +1,19 @@
+name: Ideia
+description: Sugestão de melhoria ou recurso novo
+labels: [ideia]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Como você imagina
+  - type: textarea
+    id: riscos
+    attributes:
+      label: Riscos de segurança que você vê
+      description: O Muralha mexe no firewall, no SSH e no USB; toda mudança precisa de confirmação e desfazer.

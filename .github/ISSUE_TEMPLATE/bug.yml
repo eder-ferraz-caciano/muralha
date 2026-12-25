@@ -1,0 +1,36 @@
+name: Problema (bug)
+description: Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Falha de segurança? Não abra issue pública.** Use o relato privado (veja SECURITY.md).
+        Não cole senhas, chaves, IPs públicos nem dados pessoais. Prefira reproduzir em simulação (`MURALHA_SIMULACAO=1`).
+  - type: textarea
+    id: o-que
+    attributes:
+      label: O que aconteceu
+      description: E o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para reproduzir
+      placeholder: "1. Abra a seção…\n2. Clique em…"
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão ou commit, e distribuição
+      placeholder: "0.1.0 · Fedora 45"
+    validations:
+      required: true
+  - type: checkboxes
+    id: simulacao
+    attributes:
+      label: Ambiente
+      options:
+        - label: Reproduz no modo de simulação (MURALHA_SIMULACAO=1)

@@ -1,0 +1,638 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmVigia",
+    "caption": "Vigia",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmVigia_show",
+    "children": [
+      {
+        "class": "Timer",
+        "name": "tmrVigia",
+        "interval": 60000,
+        "enabled": true,
+        "on_timer": "tmrVigia_timer"
+      },
+      {
+        "class": "Banner",
+        "name": "bnrVigia",
+        "align": "top",
+        "auto_size": true,
+        "margins": [
+          0,
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "class": "GridLayout",
+        "name": "grdVigia",
+        "align": "top",
+        "height": 104,
+        "row_height": 104,
+        "columns": 4,
+        "gap": 12,
+        "children": [
+          {
+            "class": "KpiCard",
+            "name": "kpiRepos",
+            "title": "Repositórios vigiados",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": true,
+            "subtitle": "nas pastas escolhidas"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiGravesVigia",
+            "title": "Avisos graves",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "crítico ou alto, em tudo"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiMudancas",
+            "title": "Mudanças no que roda sozinho",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "desde a fotografia aprovada"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiIntegridade",
+            "title": "Programas do sistema alterados",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "na última verificação"
+          }
+        ]
+      },
+      {
+        "class": "SegmentedControl",
+        "name": "segVigia",
+        "align": "top",
+        "height": 36,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "item_index": 0,
+        "on_change": "segVigia_change",
+        "items": "Projetos e dependências;O que roda sozinho;Integridade do sistema;Antivírus (ClamAV)"
+      },
+      {
+        "class": "Panel",
+        "name": "pnlProjetos",
+        "align": "client",
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlProjDireita",
+            "style": "card",
+            "align": "right",
+            "width": 560,
+            "margins": [
+              12,
+              0,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblAvisosRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Avisos do repositório escolhido (do mais grave ao mais leve)"
+              },
+              {
+                "class": "ListBox",
+                "name": "lstAvisos",
+                "align": "top",
+                "height": 190,
+                "item_height": 40,
+                "on_change": "lstAvisos_change"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdAviso",
+                "align": "client",
+                "text": "",
+                "selectable": true,
+                "margins": [
+                  0,
+                  8,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlProjEsquerda",
+            "style": "card",
+            "align": "client",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblReposRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Repositórios (os com aviso mais grave primeiro)"
+              },
+              {
+                "class": "Panel",
+                "name": "pnlProjBotoes",
+                "align": "bottom",
+                "height": 44,
+                "margins": [
+                  0,
+                  8,
+                  0,
+                  0
+                ],
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnExaminar",
+                    "align": "right",
+                    "width": 160,
+                    "icon": "material:search",
+                    "text": "Examinar agora",
+                    "on_click": "btnExaminar_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnExaminarTudo",
+                    "align": "right",
+                    "width": 150,
+                    "style": "secondary",
+                    "text": "Refazer do zero",
+                    "margins": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ],
+                    "on_click": "btnExaminarTudo_click"
+                  },
+                  {
+                    "class": "Label",
+                    "name": "lblExame",
+                    "align": "client",
+                    "style": "status",
+                    "wrap": true,
+                    "v_align": "center",
+                    "text": "Ainda não examinado."
+                  }
+                ]
+              },
+              {
+                "class": "Panel",
+                "name": "pnlInspecionar",
+                "align": "bottom",
+                "height": 60,
+                "margins": [
+                  0,
+                  8,
+                  0,
+                  0
+                ],
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnInspecionar",
+                    "align": "right",
+                    "width": 230,
+                    "style": "secondary",
+                    "icon": "material:troubleshoot",
+                    "text": "Inspecionar antes de instalar",
+                    "margins": [
+                      8,
+                      18,
+                      0,
+                      0
+                    ],
+                    "on_click": "btnInspecionar_click"
+                  },
+                  {
+                    "class": "Edit",
+                    "name": "edtInspecionar",
+                    "align": "client",
+                    "label": "Projeto que você acabou de clonar (pasta)",
+                    "placeholder": "ex.: ~/Downloads/projeto"
+                  }
+                ]
+              },
+              {
+                "class": "Panel",
+                "name": "pnlConfigVigia",
+                "align": "bottom",
+                "height": 96,
+                "margins": [
+                  0,
+                  8,
+                  0,
+                  0
+                ],
+                "children": [
+                  {
+                    "class": "Switch",
+                    "name": "swtInternet",
+                    "align": "bottom",
+                    "height": 32,
+                    "text": "Consultas na internet: OSV (só nome e versão dos pacotes) e checksum oficial do Gradle",
+                    "on_change": "swtInternet_change"
+                  },
+                  {
+                    "class": "Panel",
+                    "name": "pnlPastas",
+                    "align": "client",
+                    "children": [
+                      {
+                        "class": "Button",
+                        "name": "btnPastas",
+                        "align": "right",
+                        "width": 110,
+                        "style": "secondary",
+                        "text": "Salvar",
+                        "margins": [
+                          8,
+                          18,
+                          0,
+                          0
+                        ],
+                        "on_click": "btnPastas_click"
+                      },
+                      {
+                        "class": "Edit",
+                        "name": "edtPastas",
+                        "align": "client",
+                        "label": "Pastas vigiadas (separe com ;)",
+                        "placeholder": "~/Documentos/GitHub"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "class": "ListBox",
+                "name": "lstRepos",
+                "align": "client",
+                "item_height": 44,
+                "on_change": "lstRepos_change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlAuto",
+        "align": "client",
+        "visible": false,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlAutoDireita",
+            "style": "card",
+            "align": "right",
+            "width": 560,
+            "margins": [
+              12,
+              0,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Panel",
+                "name": "pnlAutoBotoes",
+                "align": "bottom",
+                "height": 44,
+                "margins": [
+                  0,
+                  8,
+                  0,
+                  0
+                ],
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnDesativar",
+                    "align": "right",
+                    "width": 140,
+                    "style": "secondary",
+                    "icon": "material:block",
+                    "text": "Desativar",
+                    "on_click": "btnDesativar_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnInvestigar",
+                    "align": "right",
+                    "width": 140,
+                    "style": "secondary",
+                    "icon": "material:search",
+                    "text": "Investigar",
+                    "margins": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ],
+                    "on_click": "btnInvestigar_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnAprovar",
+                    "align": "right",
+                    "width": 140,
+                    "icon": "material:check",
+                    "text": "Aprovar",
+                    "margins": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ],
+                    "on_click": "btnAprovar_click"
+                  },
+                  {
+                    "class": "CheckBox",
+                    "name": "chkVigiaEntendi",
+                    "align": "client",
+                    "text": "Entendi",
+                    "visible": false,
+                    "on_change": "chkVigiaEntendi_change"
+                  }
+                ]
+              },
+              {
+                "class": "Markdown",
+                "name": "mdMudanca",
+                "align": "client",
+                "text": "",
+                "selectable": true
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlAutoEsquerda",
+            "style": "card",
+            "align": "client",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblMudancasRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "O que mudou desde a fotografia aprovada"
+              },
+              {
+                "class": "Panel",
+                "name": "pnlDesativados",
+                "align": "bottom",
+                "height": 150,
+                "margins": [
+                  0,
+                  8,
+                  0,
+                  0
+                ],
+                "children": [
+                  {
+                    "class": "Label",
+                    "name": "lblDesativadosRotulo",
+                    "align": "top",
+                    "height": 20,
+                    "style": "caption",
+                    "text": "Desativados pelo Muralha (com desfazer)"
+                  },
+                  {
+                    "class": "Panel",
+                    "name": "pnlDesatBotoes",
+                    "align": "bottom",
+                    "height": 40,
+                    "children": [
+                      {
+                        "class": "Button",
+                        "name": "btnReativar",
+                        "align": "right",
+                        "width": 140,
+                        "style": "secondary",
+                        "icon": "material:undo",
+                        "text": "Reativar",
+                        "on_click": "btnReativar_click"
+                      },
+                      {
+                        "class": "Button",
+                        "name": "btnFotografar",
+                        "align": "left",
+                        "width": 170,
+                        "style": "secondary",
+                        "icon": "material:refresh",
+                        "text": "Olhar de novo",
+                        "on_click": "btnFotografar_click"
+                      }
+                    ]
+                  },
+                  {
+                    "class": "ListBox",
+                    "name": "lstDesativados",
+                    "align": "client",
+                    "item_height": 36
+                  }
+                ]
+              },
+              {
+                "class": "ListBox",
+                "name": "lstMudancas",
+                "align": "client",
+                "item_height": 44,
+                "on_change": "lstMudancas_change"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlIntegridade",
+        "style": "card",
+        "align": "client",
+        "visible": false,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlIntBotoes",
+            "align": "top",
+            "height": 44,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnIntegridade",
+                "align": "left",
+                "width": 230,
+                "icon": "material:fact_check",
+                "text": "Verificar os programas",
+                "on_click": "btnIntegridade_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblIntegridade",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "center",
+                "margins": [
+                  12,
+                  0,
+                  0,
+                  0
+                ],
+                "text": "Compara cada programa e biblioteca com o que o pacote instalou (rpm -Va). Só lê; leva alguns minutos."
+              }
+            ]
+          },
+          {
+            "class": "Markdown",
+            "name": "mdIntegridade",
+            "align": "client",
+            "text": "",
+            "selectable": true,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlClam",
+        "style": "card",
+        "align": "client",
+        "visible": false,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlClamTopo",
+            "align": "top",
+            "height": 60,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnClam",
+                "align": "left",
+                "width": 170,
+                "icon": "material:coronavirus",
+                "text": "Examinar pasta",
+                "margins": [
+                  8,
+                  18,
+                  0,
+                  0
+                ],
+                "on_click": "btnClam_click"
+              },
+              {
+                "class": "Edit",
+                "name": "edtClamPasta",
+                "align": "left",
+                "width": 420,
+                "label": "Pasta",
+                "text": "~/Downloads"
+              },
+              {
+                "class": "Label",
+                "name": "lblClam",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "center",
+                "margins": [
+                  12,
+                  18,
+                  0,
+                  0
+                ],
+                "text": ""
+              }
+            ]
+          },
+          {
+            "class": "Markdown",
+            "name": "mdClam",
+            "align": "client",
+            "text": "",
+            "selectable": true,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

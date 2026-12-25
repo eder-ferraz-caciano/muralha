@@ -1,0 +1,537 @@
+//! Os componentes dos forms com as propriedades tipadas e a struct de cada form, com os
+//! componentes resolvidos ao abrir (`self.edtNome.set_text(ui, ...)`).
+//! Gerado pela IDE do Aylis a cada "Gerar código": não edite.
+
+#![allow(non_snake_case, dead_code, unused_imports, clippy::too_many_arguments)]
+
+use aylis::prelude::handles::{self, Handle};
+use aylis::prelude::{ComponentId, PropValue, Ui};
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum BannerStyle {
+    #[default]
+    Default,
+    Danger,
+    Success,
+    Warning,
+}
+
+impl aylis::prelude::PropEnum for BannerStyle {
+    const NAMES: &'static [&'static str] = &["", "danger", "success", "warning"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Danger, Self::Success, Self::Warning].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ButtonStyle {
+    #[default]
+    Default,
+    Accent,
+    Danger,
+    Elevated,
+    Fab,
+    FabExtended,
+    Flat,
+    Ghost,
+    Glass,
+    GlassProminent,
+    Glossy,
+    Icon,
+    IconFilled,
+    IconOutlined,
+    IconTonal,
+    Info,
+    Link,
+    Negative,
+    Outline,
+    Pill,
+    Positive,
+    Push,
+    Reveal,
+    Round,
+    Rounded,
+    Secondary,
+    Success,
+    Text,
+    Tonal,
+    Unelevated,
+    Warning,
+}
+
+impl aylis::prelude::PropEnum for ButtonStyle {
+    const NAMES: &'static [&'static str] = &["", "accent", "danger", "elevated", "fab", "fab_extended", "flat", "ghost", "glass", "glass_prominent", "glossy", "icon", "icon_filled", "icon_outlined", "icon_tonal", "info", "link", "negative", "outline", "pill", "positive", "push", "reveal", "round", "rounded", "secondary", "success", "text", "tonal", "unelevated", "warning"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Accent, Self::Danger, Self::Elevated, Self::Fab, Self::FabExtended, Self::Flat, Self::Ghost, Self::Glass, Self::GlassProminent, Self::Glossy, Self::Icon, Self::IconFilled, Self::IconOutlined, Self::IconTonal, Self::Info, Self::Link, Self::Negative, Self::Outline, Self::Pill, Self::Positive, Self::Push, Self::Reveal, Self::Round, Self::Rounded, Self::Secondary, Self::Success, Self::Text, Self::Tonal, Self::Unelevated, Self::Warning].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum CheckBoxStyle {
+    #[default]
+    Default,
+    Round,
+}
+
+impl aylis::prelude::PropEnum for CheckBoxStyle {
+    const NAMES: &'static [&'static str] = &["", "round"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Round].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ChipStyle {
+    #[default]
+    Default,
+    Danger,
+    Filter,
+    Input,
+    Outline,
+    Success,
+    Warning,
+}
+
+impl aylis::prelude::PropEnum for ChipStyle {
+    const NAMES: &'static [&'static str] = &["", "danger", "filter", "input", "outline", "success", "warning"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Danger, Self::Filter, Self::Input, Self::Outline, Self::Success, Self::Warning].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ComboBoxStyle {
+    #[default]
+    Default,
+    Outlined,
+}
+
+impl aylis::prelude::PropEnum for ComboBoxStyle {
+    const NAMES: &'static [&'static str] = &["", "outlined"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Outlined].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum EditStyle {
+    #[default]
+    Default,
+    Filled,
+    Flat,
+    Outlined,
+    Search,
+    Code,
+}
+
+impl aylis::prelude::PropEnum for EditStyle {
+    const NAMES: &'static [&'static str] = &["", "filled", "flat", "outlined", "search", "code"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Filled, Self::Flat, Self::Outlined, Self::Search, Self::Code].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum EmptyStateStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for EmptyStateStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum FormStackStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for FormStackStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum FormStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for FormStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum GridLayoutStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for GridLayoutStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum KpiCardStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for KpiCardStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum LabelStyle {
+    #[default]
+    Default,
+    Caption,
+    Error,
+    Heading,
+    Kbd,
+    Link,
+    Mono,
+    Muted,
+    Title,
+    Status,
+}
+
+impl aylis::prelude::PropEnum for LabelStyle {
+    const NAMES: &'static [&'static str] = &["", "caption", "error", "heading", "kbd", "link", "mono", "muted", "title", "status"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Caption, Self::Error, Self::Heading, Self::Kbd, Self::Link, Self::Mono, Self::Muted, Self::Title, Self::Status].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ListBoxStyle {
+    #[default]
+    Default,
+    Flat,
+}
+
+impl aylis::prelude::PropEnum for ListBoxStyle {
+    const NAMES: &'static [&'static str] = &["", "flat"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Flat].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum MarkdownStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for MarkdownStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum NavigationRailStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for NavigationRailStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum PanelStyle {
+    #[default]
+    Default,
+    Appbar,
+    Card,
+    Filled,
+    Flat,
+    Glass,
+    Outlined,
+    Overlay,
+    Reveal,
+    Sidebar,
+    Toolbar,
+}
+
+impl aylis::prelude::PropEnum for PanelStyle {
+    const NAMES: &'static [&'static str] = &["", "appbar", "card", "filled", "flat", "glass", "outlined", "overlay", "reveal", "sidebar", "toolbar"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Appbar, Self::Card, Self::Filled, Self::Flat, Self::Glass, Self::Outlined, Self::Overlay, Self::Reveal, Self::Sidebar, Self::Toolbar].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SegmentedControlStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for SegmentedControlStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum SwitchStyle {
+    #[default]
+    Default,
+    Success,
+}
+
+impl aylis::prelude::PropEnum for SwitchStyle {
+    const NAMES: &'static [&'static str] = &["", "success"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::Success].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ThemeName {
+    #[default]
+    Default,
+    AylisLight,
+    AylisDark,
+    Material3Light,
+    Material3Dark,
+    Material2Light,
+    Material2Dark,
+    Android7Light,
+    Android7Dark,
+    IOS26Light,
+    IOS26Dark,
+    IOS13Light,
+    IOS13Dark,
+    IOS7Light,
+    WinUI3Light,
+    WinUI3Dark,
+    Windows11Light,
+    Windows11Dark,
+    Windows10Light,
+    Windows10Dark,
+    Win32,
+    Windows7,
+    WindowsPhoneDark,
+    WindowsPhoneLight,
+    Vuetify3Light,
+    Vuetify3Dark,
+    Bootstrap5Light,
+    Bootstrap5Dark,
+    ShadcnUiLight,
+    ShadcnUiDark,
+    AntDesign5Light,
+    AntDesign5Dark,
+    ChakraUILight,
+    ChakraUIDark,
+    Quasar2Light,
+    Quasar2Dark,
+    MuralhaEscuro,
+}
+
+impl aylis::prelude::PropEnum for ThemeName {
+    const NAMES: &'static [&'static str] = &["", "Aylis Light", "Aylis Dark", "Material 3 Light", "Material 3 Dark", "Material 2 Light", "Material 2 Dark", "Android 7 Light", "Android 7 Dark", "iOS 26 Light", "iOS 26 Dark", "iOS 13 Light", "iOS 13 Dark", "iOS 7 Light", "WinUI 3 Light", "WinUI 3 Dark", "Windows 11 Light", "Windows 11 Dark", "Windows 10 Light", "Windows 10 Dark", "Win32", "Windows 7", "Windows Phone Dark", "Windows Phone Light", "Vuetify 3 Light", "Vuetify 3 Dark", "Bootstrap 5 Light", "Bootstrap 5 Dark", "shadcn/ui Light", "shadcn/ui Dark", "Ant Design 5 Light", "Ant Design 5 Dark", "Chakra UI Light", "Chakra UI Dark", "Quasar 2 Light", "Quasar 2 Dark", "Muralha Escuro"];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default, Self::AylisLight, Self::AylisDark, Self::Material3Light, Self::Material3Dark, Self::Material2Light, Self::Material2Dark, Self::Android7Light, Self::Android7Dark, Self::IOS26Light, Self::IOS26Dark, Self::IOS13Light, Self::IOS13Dark, Self::IOS7Light, Self::WinUI3Light, Self::WinUI3Dark, Self::Windows11Light, Self::Windows11Dark, Self::Windows10Light, Self::Windows10Dark, Self::Win32, Self::Windows7, Self::WindowsPhoneDark, Self::WindowsPhoneLight, Self::Vuetify3Light, Self::Vuetify3Dark, Self::Bootstrap5Light, Self::Bootstrap5Dark, Self::ShadcnUiLight, Self::ShadcnUiDark, Self::AntDesign5Light, Self::AntDesign5Dark, Self::ChakraUILight, Self::ChakraUIDark, Self::Quasar2Light, Self::Quasar2Dark, Self::MuralhaEscuro].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Os valores de um enum do acesso tipado.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ToastStackStyle {
+    #[default]
+    Default,
+}
+
+impl aylis::prelude::PropEnum for ToastStackStyle {
+    const NAMES: &'static [&'static str] = &[""];
+    fn from_index(index: usize) -> Option<Self> {
+        [Self::Default].get(index).copied()
+    }
+    fn index(self) -> usize {
+        self as usize
+    }
+}
+
+/// Um registro do acesso tipado (no fio, um objeto JSON com os mesmos campos).
+#[derive(Clone, Debug, PartialEq)]
+pub struct LinkAtPoint {
+    pub url: String,
+    pub x: f64,
+    pub y: f64,
+    pub width: Option<f64>,
+    pub height: Option<f64>,
+}
+
+impl LinkAtPoint {
+    /// O registro lido do JSON.
+    pub fn from_json(v: &aylis::json::serde_json::Value) -> Self {
+        Self {
+            url: v.get("url").and_then(|x| x.as_str()).unwrap_or_default().to_string(),
+            x: v.get("x").and_then(|x| x.as_f64()).unwrap_or_default(),
+            y: v.get("y").and_then(|x| x.as_f64()).unwrap_or_default(),
+            width: v.get("width").and_then(|x| x.as_f64()),
+            height: v.get("height").and_then(|x| x.as_f64()),
+        }
+    }
+
+    /// O registro em JSON.
+    pub fn to_json(&self) -> aylis::json::serde_json::Value {
+        let mut m = aylis::json::serde_json::Map::new();
+        m.insert("url".into(), aylis::json::serde_json::Value::from(self.url.clone()));
+        m.insert("x".into(), aylis::json::serde_json::Value::from(self.x));
+        m.insert("y".into(), aylis::json::serde_json::Value::from(self.y));
+        if let Some(x) = self.width {
+            m.insert("width".into(), aylis::json::serde_json::Value::from(x));
+        }
+        if let Some(x) = self.height {
+            m.insert("height".into(), aylis::json::serde_json::Value::from(x));
+        }
+        aylis::json::serde_json::Value::Object(m)
+    }
+
+    /// A lista em JSON, como a tela grava.
+    pub fn list_text(items: &[Self]) -> String {
+        aylis::json::serde_json::Value::Array(items.iter().map(Self::to_json).collect()).to_string()
+    }
+
+    /// A lista do texto com o JSON (vazia se não é uma lista).
+    pub fn list_from_text(text: &str) -> Vec<Self> {
+        aylis::json::serde_json::from_str::<aylis::json::serde_json::Value>(text).ok().and_then(|j| j.as_array().map(|a| a.iter().map(Self::from_json).collect())).unwrap_or_default()
+    }
+}
+
+impl Default for LinkAtPoint {
+    fn default() -> Self {
+        Self::from_json(&aylis::json::serde_json::Value::Null)
+    }
+}
+include!("components/classes/Banner.rs");
+include!("components/classes/Button.rs");
+include!("components/classes/CheckBox.rs");
+include!("components/classes/Chip.rs");
+include!("components/classes/ComboBox.rs");
+include!("components/classes/Edit.rs");
+include!("components/classes/EmptyState.rs");
+include!("components/classes/Form.rs");
+include!("components/classes/FormStack.rs");
+include!("components/classes/GridLayout.rs");
+include!("components/classes/KpiCard.rs");
+include!("components/classes/Label.rs");
+include!("components/classes/ListBox.rs");
+include!("components/classes/Markdown.rs");
+include!("components/classes/McpServer.rs");
+include!("components/classes/NavigationRail.rs");
+include!("components/classes/Panel.rs");
+include!("components/classes/SegmentedControl.rs");
+include!("components/classes/Switch.rs");
+include!("components/classes/Timer.rs");
+include!("components/classes/ToastStack.rs");
+include!("components/forms/principal.rs");
+include!("components/forms/saude_saude.rs");
+include!("components/forms/zonas_zonas.rs");
+include!("components/forms/acoes_acoes.rs");
+include!("components/forms/presets_presets.rs");
+include!("components/forms/historico_historico.rs");
+include!("components/forms/bloqueios_bloqueios.rs");
+include!("components/forms/usb_usb.rs");
+include!("components/forms/ssh_ssh.rs");
+include!("components/forms/vigia_vigia.rs");
+include!("components/forms/protecao_protecao.rs");

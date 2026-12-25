@@ -1,0 +1,272 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmProtecao",
+    "caption": "Proteção",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmProtecao_show",
+    "children": [
+      {
+        "class": "Banner",
+        "name": "bnrProtecao",
+        "align": "top",
+        "auto_size": true,
+        "margins": [
+          0,
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "class": "GridLayout",
+        "name": "grdProtecao",
+        "align": "top",
+        "height": 104,
+        "row_height": 104,
+        "columns": 4,
+        "gap": 12,
+        "children": [
+          {
+            "class": "KpiCard",
+            "name": "kpiNota",
+            "title": "Nota de proteção",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": true,
+            "subtitle": "de 0 a 100"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiGraves",
+            "title": "Pontos graves",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "crítico ou alto"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiMedios",
+            "title": "Pontos de atenção",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "médio"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiEscutando",
+            "title": "Programas esperando conexão de fora",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "fora os só deste PC"
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlProtDireita",
+        "align": "right",
+        "width": 380,
+        "margins": [
+          12,
+          0,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlSistema",
+            "style": "card",
+            "align": "top",
+            "height": 250,
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblSistemaRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Sistema"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdSistema",
+                "align": "client",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlAtualizacoes",
+            "style": "card",
+            "align": "client",
+            "margins": [
+              0,
+              12,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblAtualizacoesRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Atualizações"
+              },
+              {
+                "class": "Panel",
+                "name": "pnlAtuBotoes",
+                "align": "bottom",
+                "height": 40,
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnAbrirSoftware",
+                    "align": "right",
+                    "width": 150,
+                    "style": "secondary",
+                    "text": "Abrir o Software",
+                    "on_click": "btnAbrirSoftware_click"
+                  },
+                  {
+                    "class": "Button",
+                    "name": "btnVerAtualizacoes",
+                    "align": "left",
+                    "width": 170,
+                    "text": "Verificar agora",
+                    "on_click": "btnVerAtualizacoes_click"
+                  }
+                ]
+              },
+              {
+                "class": "Label",
+                "name": "lblAtualizacoes",
+                "align": "client",
+                "wrap": true,
+                "style": "status",
+                "v_align": "leading",
+                "text": "Clique em \"Verificar agora\" (só lê; não instala nada)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlItens",
+        "style": "card",
+        "align": "client",
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblItensRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "O que melhorar (do mais grave ao mais leve)"
+          },
+          {
+            "class": "Panel",
+            "name": "pnlItemBotoes",
+            "align": "bottom",
+            "height": 44,
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnFazerItem",
+                "align": "right",
+                "width": 240,
+                "icon": "material:bolt",
+                "text": "Fazer agora",
+                "on_click": "btnFazerItem_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblItemDica",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "center",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlEscutando",
+            "align": "bottom",
+            "height": 190,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblEscutandoRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Programas esperando conexão"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdEscutando",
+                "align": "client",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "class": "ListBox",
+            "name": "lstItens",
+            "align": "top",
+            "height": 176,
+            "item_height": 44,
+            "on_change": "lstItens_change"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdItem",
+            "align": "client",
+            "text": "",
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

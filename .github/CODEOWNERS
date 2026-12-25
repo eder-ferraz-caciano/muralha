@@ -1,0 +1,11 @@
+# Dono do repositório: revisão obrigatória em tudo.
+# Toda mudança precisa da revisão do dono; as linhas abaixo deixam explícito o que é mais sensível.
+*                       @eder-ferraz-caciano
+/.github/               @eder-ferraz-caciano
+/pacote/                @eder-ferraz-caciano
+/pacote/muralha.spec    @eder-ferraz-caciano
+/rust/build.rs          @eder-ferraz-caciano
+/rust/Cargo.toml        @eder-ferraz-caciano
+/rust/Cargo.lock        @eder-ferraz-caciano
+/ferramentas/           @eder-ferraz-caciano
+/SECURITY.md            @eder-ferraz-caciano

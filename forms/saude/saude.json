@@ -1,0 +1,178 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmSaude",
+    "caption": "Saúde",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmSaude_show",
+    "children": [
+      {
+        "class": "Banner",
+        "name": "bnrSituacao",
+        "align": "top",
+        "auto_size": true,
+        "margins": [
+          0,
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "class": "GridLayout",
+        "name": "grdKpis",
+        "align": "top",
+        "height": 104,
+        "row_height": 104,
+        "columns": 4,
+        "gap": 12,
+        "children": [
+          {
+            "class": "KpiCard",
+            "name": "kpiInternet",
+            "title": "Abertos para a internet",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "fora DHCPv6 e mDNS, que são locais"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiCasa",
+            "title": "Liberados para a rede de casa",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": true,
+            "subtitle": "serviços e portas"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiAlertas",
+            "title": "Pontos de atenção",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "médio ou pior"
+          },
+          {
+            "class": "KpiCard",
+            "name": "kpiDiferencas",
+            "title": "Zonas com agora ≠ permanente",
+            "value": 0,
+            "previous": 0,
+            "prefix": "",
+            "suffix": "",
+            "trend": "",
+            "decimals": 0,
+            "higher_is_better": false,
+            "subtitle": "somem ou voltam ao reiniciar"
+          }
+        ]
+      },
+      {
+        "class": "GridLayout",
+        "name": "grdLados",
+        "align": "top",
+        "height": 200,
+        "row_height": 200,
+        "columns": 2,
+        "gap": 12,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlInternet",
+            "style": "card",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblInternetRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Quem está na internet alcança"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdInternet",
+                "text": "",
+                "align": "client",
+                "selectable": true
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlCasa",
+            "style": "card",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblCasaRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Quem está na rede de casa alcança"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdCasa",
+                "text": "",
+                "align": "client",
+                "selectable": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlAchados",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblAchadosRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "O que o Muralha encontrou"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdAchados",
+            "text": "",
+            "align": "client"
+          }
+        ]
+      }
+    ]
+  }
+}

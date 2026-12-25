@@ -1,0 +1,300 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmAcoes",
+    "caption": "Ações",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmAcoes_show",
+    "children": [
+      {
+        "class": "Panel",
+        "name": "pnlFormAcao",
+        "style": "card",
+        "align": "top",
+        "height": 318,
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblAcaoRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "O que fazer"
+          },
+          {
+            "class": "SegmentedControl",
+            "name": "segAcao",
+            "align": "top",
+            "height": 36,
+            "items": "Abrir porta;Fechar porta;Liberar serviço;Tirar serviço;Mover interface;Mover origem",
+            "item_index": 0,
+            "on_change": "segAcao_change"
+          },
+          {
+            "class": "GridLayout",
+            "name": "grdCampos",
+            "align": "top",
+            "height": 64,
+            "row_height": 64,
+            "columns": 3,
+            "gap": 12,
+            "margins": [
+              0,
+              14,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "ComboBox",
+                "name": "cmbZona",
+                "label": "Zona",
+                "on_change": "cmbZona_change"
+              },
+              {
+                "class": "ComboBox",
+                "name": "cmbItem",
+                "label": "Porta",
+                "free_text": true,
+                "placeholder": "8080 ou 3000-3010",
+                "max_length": 64,
+                "on_change": "cmbItem_change"
+              },
+              {
+                "class": "ComboBox",
+                "name": "cmbProtocolo",
+                "label": "Protocolo",
+                "items": "tcp;udp;sctp;dccp",
+                "item_index": 0
+              }
+            ]
+          },
+          {
+            "class": "Label",
+            "name": "lblCamadaRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Onde vale",
+            "margins": [
+              0,
+              12,
+              0,
+              0
+            ]
+          },
+          {
+            "class": "SegmentedControl",
+            "name": "segCamada",
+            "align": "top",
+            "height": 36,
+            "items": "Agora (até reiniciar);Permanente;Agora e permanente",
+            "item_index": 2,
+            "icons": "material:bolt;material:save;material:done_all"
+          },
+          {
+            "class": "Panel",
+            "name": "pnlAcaoBotoes",
+            "align": "top",
+            "height": 44,
+            "margins": [
+              0,
+              14,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnRevisar",
+                "align": "right",
+                "width": 190,
+                "text": "Revisar mudança",
+                "icon": "material:fact_check",
+                "on_click": "btnRevisar_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblErroAcao",
+                "align": "client",
+                "style": "status",
+                "text": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "GridLayout",
+        "name": "grdRapidas",
+        "align": "top",
+        "height": 168,
+        "row_height": 168,
+        "columns": 3,
+        "gap": 12,
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlPanico",
+            "style": "card",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblPanicoRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Modo pânico"
+              },
+              {
+                "class": "Button",
+                "name": "btnPanico",
+                "align": "bottom",
+                "height": 36,
+                "style": "danger",
+                "icon": "material:emergency",
+                "text": "Ligar modo pânico",
+                "on_click": "btnPanico_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblPanico",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "leading",
+                "text": "Corta toda a rede na hora. Use se achar que o PC está sendo atacado."
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlRecarregar",
+            "style": "card",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblRecarregarRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Recarregar"
+              },
+              {
+                "class": "Button",
+                "name": "btnRecarregar",
+                "align": "bottom",
+                "height": 36,
+                "style": "secondary",
+                "icon": "material:restart_alt",
+                "text": "Recarregar firewall",
+                "on_click": "btnRecarregar_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblRecarregar",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "leading",
+                "text": "Volta a valer o permanente. O que foi feito só \"agora\" se perde."
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlLog",
+            "style": "card",
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblLogRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Registro de bloqueios"
+              },
+              {
+                "class": "Panel",
+                "name": "pnlLogLinha",
+                "align": "bottom",
+                "height": 36,
+                "children": [
+                  {
+                    "class": "Button",
+                    "name": "btnLog",
+                    "align": "right",
+                    "width": 100,
+                    "style": "secondary",
+                    "text": "Aplicar",
+                    "on_click": "btnLog_click"
+                  },
+                  {
+                    "class": "ComboBox",
+                    "name": "cmbLog",
+                    "align": "client",
+                    "margins": [
+                      0,
+                      0,
+                      8,
+                      0
+                    ],
+                    "items": "Desligado;Só o endereçado a este PC;Tudo;Só broadcast;Só multicast",
+                    "values": "off;unicast;all;broadcast;multicast",
+                    "item_index": 0
+                  }
+                ]
+              },
+              {
+                "class": "Label",
+                "name": "lblLog",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "leading",
+                "text": "Anota no registro do sistema (journal) o que o firewall bloqueia."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlDica",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblDicaRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Como isso funciona"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdDica",
+            "text": "",
+            "align": "client"
+          }
+        ]
+      }
+    ]
+  }
+}

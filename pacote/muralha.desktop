@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Muralha
+Name[pt_BR]=Muralha
+GenericName=Protection panel
+GenericName[pt_BR]=Painel de proteção
+Comment=Firewall, SSH and USB protection for your PC, in plain language
+Comment[pt_BR]=Firewall, SSH e USB do seu PC em português simples, com confirmação e desfazer
+Exec=muralha
+Icon=muralha
+Terminal=false
+Categories=System;Security;
+Keywords=firewall;firewalld;ssh;usb;usbguard;security;segurança;proteção;
+StartupNotify=true
