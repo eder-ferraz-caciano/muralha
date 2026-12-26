@@ -28,8 +28,19 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: rust
-      - name: Bibliotecas do sistema (renderização)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libfontconfig1-dev libfreetype-dev libxkbcommon-dev libwayland-dev
+      # Conferido contra os crates *-sys do Cargo.lock (Linux):
+      # alsa-sys → libasound2-dev; libudev-sys → libudev-dev; drm-sys → libdrm-dev;
+      # skia-bindings (bindgen/clang-sys) → clang, libclang-dev, fontconfig, freetype;
+      # aws-lc-sys → cmake, clang; wayland-sys/xkbcommon-dl/x11rb → wayland, xkbcommon, x11/xcb;
+      # zbus é Rust puro (libdbus só por garantia); rfd usa o portal XDG (sem GTK).
+      - name: Bibliotecas do sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config build-essential cmake clang libclang-dev \
+            libasound2-dev libudev-dev libdrm-dev libdbus-1-dev \
+            libfontconfig1-dev libfreetype-dev \
+            libxkbcommon-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb1-dev
       - name: Testes (sem o firewall real; os que leem o sistema ficam de fora)
         working-directory: rust
         env:
