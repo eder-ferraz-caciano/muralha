@@ -242,7 +242,12 @@ pub fn propostas() -> Vec<Proposta> {
             })
         })
         .collect();
-    v.sort_by(|a, b| a.ordem.cmp(&b.ordem).then(a.id.cmp(&b.id)));
+    // Mesma hora (o relógio do disco tem passo de milissegundos): desempata pela ordem de criação (inode)
+    let ino = |p: &Proposta| {
+        use std::os::unix::fs::MetadataExt;
+        std::fs::symlink_metadata(pasta_propostas().join(format!("{}.json", p.id))).map(|m| m.ino()).unwrap_or(0)
+    };
+    v.sort_by_cached_key(|p| (p.ordem / 1_000_000_000, ino(p), p.id.clone()));
     v
 }
 

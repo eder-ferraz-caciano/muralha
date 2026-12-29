@@ -145,7 +145,12 @@ pub fn externo(texto: &str) -> Value {
 // Troca o valor de linhas com cara de segredo (token=, senha:, chave privada) por [oculto]
 pub fn ocultar_segredos(texto: &str) -> String {
     // Sem invisíveis (categoria Cf, controles) e com largura total virando ASCII
-    let texto: String = arquivos::sem_controles(texto)
+    // As quebras de linha ficam (a ocultação de Authorization/Cookie vai só até o fim da linha)
+    let texto: String = texto
+        .split('\n')
+        .map(arquivos::sem_controles)
+        .collect::<Vec<_>>()
+        .join("\n")
         .chars()
         .filter(|c| !matches!(*c as u32, 0x00AD | 0x034F | 0x061C | 0x115F | 0x1160 | 0x17B4 | 0x17B5 | 0x180B..=0x180F | 0x2060..=0x206F | 0x3164 | 0xFE00..=0xFE0F | 0xFFA0 | 0xFFF0..=0xFFFB | 0x1D173..=0x1D17A | 0xE0000..=0xE0FFF))
         .map(|c| if ('\u{FF01}'..='\u{FF5E}').contains(&c) { char::from_u32(c as u32 - 0xFEE0).unwrap_or(c) } else { c })
@@ -174,7 +179,8 @@ pub fn ocultar_segredos(texto: &str) -> String {
             if let Some((i, k)) = ["authorization", "cookie"].iter().filter_map(|k| baixo.find(k).map(|i| (i, k.len()))).min() {
                 let mut fim = i + k;
                 let resto = &l[fim..];
-                fim += resto.len() - resto.trim_start_matches(|c: char| c == ':' || c == '=' || c.is_whitespace()).len();
+                // Também na forma JSON: "Authorization": "Basic X"
+                fim += resto.len() - resto.trim_start_matches(|c: char| matches!(c, ':' | '=' | '"' | '\'') || c.is_whitespace()).len();
                 let depois = &l[fim..];
                 let palavra = depois.split(|c: char| c.is_whitespace()).next().unwrap_or("");
                 if ["basic", "digest", "negotiate", "ntlm", "token", "bearer"].contains(&palavra.to_lowercase().as_str()) {
@@ -197,6 +203,14 @@ pub fn ocultar_segredos(texto: &str) -> String {
                 // Esquema de autenticação (Basic, Digest...): fica, e o valor seguinte some
                 if esconder_proxima && ["basic", "digest", "negotiate", "ntlm", "token", "bearer"].contains(&p.to_lowercase().trim_end_matches([':', '='])) {
                     saida.push(p.to_string());
+                    continue;
+                }
+                // Senha dentro de URL (https://usuario:senha@host)
+                if let Some(k) = p.find("://")
+                    && let Some(arroba) = p[k + 3..].find('@')
+                    && let Some(dois) = p[k + 3..k + 3 + arroba].find(':')
+                {
+                    saida.push(format!("{}[oculto]{}", &p[..k + 3 + dois + 1], &p[k + 3 + arroba..]));
                     continue;
                 }
                 // Tokens com prefixo conhecido, mesmo sem rótulo
