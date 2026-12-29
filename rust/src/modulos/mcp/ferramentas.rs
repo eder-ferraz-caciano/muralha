@@ -324,6 +324,8 @@ fn propor(a: &Value) -> Result<Value, String> {
     campos_do_tipo(a)?;
     let estado = ler_estado()?;
     let m = montar(&estado, a)?;
+    // Recusa já o que não mudaria nada ou não tem onde aplicar (porta que não está aberta...)
+    crate::modulos::mudancas::precondicao::lote_aplicavel(&estado, std::slice::from_ref(&m))?;
     let (nivel, riscos) = risco::risco_do_lote(&estado, std::slice::from_ref(&m));
     let titulo = m.descricao();
     let p = arquivos::propor(&titulo, vec![m], &motivo, nivel.nome())?;
@@ -398,9 +400,14 @@ fn ambas(c: Camada) -> Result<(), String> {
     if c == Camada::Ambas { Ok(()) } else { Err("Camada inválida.".into()) }
 }
 
-// Um campo de texto obrigatório
-fn texto<'a>(a: &'a Value, campo: &str) -> Result<&'a str, String> {
-    a.get(campo).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()).ok_or_else(|| format!("Falta o campo \"{campo}\"."))
+// Um campo de texto obrigatório (um número também vale, como em "porta": 8080)
+fn texto(a: &Value, campo: &str) -> Result<String, String> {
+    match a.get(campo) {
+        None | Some(Value::Null) => Err(format!("Falta o campo \"{campo}\".")),
+        Some(Value::Number(n)) => Ok(n.to_string()),
+        Some(Value::String(s)) if !s.trim().is_empty() => Ok(s.trim().to_string()),
+        Some(_) => Err(format!("O campo \"{campo}\" deve ser texto.")),
+    }
 }
 
 // Um campo booleano obrigatório
@@ -411,24 +418,24 @@ fn booleano(a: &Value, campo: &str) -> Result<bool, String> {
 // A Mudanca, a partir do estado de agora (o "de" vem do Muralha, não do assistente)
 pub fn montar(e: &Estado, a: &Value) -> Result<Mudanca, String> {
     let camada = Camada::Ambas;
-    Ok(match texto(a, "tipo")? {
+    Ok(match texto(a, "tipo")?.as_str() {
         t @ ("abrir_porta" | "fechar_porta") => {
-            let zona = validacao::ler_zona(e, texto(a, "zona")?)?;
+            let zona = validacao::ler_zona(e, &texto(a, "zona")?)?;
             let protocolo = match a.get("protocolo") {
                 None => "tcp",
                 Some(v) => v.as_str().filter(|p| ["tcp", "udp"].contains(p)).ok_or("\"protocolo\" deve ser tcp ou udp.")?,
             };
-            let porta = validacao::ler_porta(texto(a, "porta")?, protocolo)?;
+            let porta = validacao::ler_porta(&texto(a, "porta")?, protocolo)?;
             if t == "abrir_porta" { Mudanca::AbrirPorta { zona, porta, camada } } else { Mudanca::FecharPorta { zona, porta, camada } }
         }
         t @ ("abrir_servico" | "fechar_servico") => {
-            let zona = validacao::ler_zona(e, texto(a, "zona")?)?;
-            let servico = validacao::ler_servico(e, texto(a, "servico")?)?;
+            let zona = validacao::ler_zona(e, &texto(a, "zona")?)?;
+            let servico = validacao::ler_servico(e, &texto(a, "servico")?)?;
             if t == "abrir_servico" { Mudanca::AbrirServico { zona, servico, camada } } else { Mudanca::FecharServico { zona, servico, camada } }
         }
         "mover_origem" => {
-            let source = validacao::ler_source(texto(a, "origem")?)?;
-            let para = validacao::ler_zona(e, texto(a, "zona")?)?;
+            let source = validacao::ler_source(&texto(a, "origem")?)?;
+            let para = validacao::ler_zona(e, &texto(a, "zona")?)?;
             let de = e.zona_da_source(&source).unwrap_or("").to_string();
             if de == para {
                 return Err(format!("{source} já está na zona {para}."));
@@ -436,8 +443,14 @@ pub fn montar(e: &Estado, a: &Value) -> Result<Mudanca, String> {
             Mudanca::MoverSource { source, de, para, camada }
         }
         "mover_interface" => {
-            let interface = validacao::ler_interface(texto(a, "interface")?)?;
-            let para = validacao::ler_zona(e, texto(a, "zona")?)?;
+            let interface = validacao::ler_interface(&texto(a, "interface")?)?;
+            // Só uma placa que existe: num firewall ou neste PC
+            let conhecida = e.zonas.iter().any(|z| z.runtime.interfaces.contains(&interface) || z.permanente.interfaces.contains(&interface))
+                || std::path::Path::new("/sys/class/net").join(&interface).exists();
+            if !conhecida {
+                return Err(format!("Não há placa de rede {interface} neste PC."));
+            }
+            let para = validacao::ler_zona(e, &texto(a, "zona")?)?;
             let de = e.zona_da_interface(&interface).unwrap_or("").to_string();
             if de == para {
                 return Err(format!("{interface} já está na zona {para}."));
@@ -466,7 +479,7 @@ pub fn montar(e: &Estado, a: &Value) -> Result<Mudanca, String> {
         "usb" => {
             let id = a.get("dispositivo").and_then(Value::as_u64).and_then(|n| u32::try_from(n).ok()).ok_or("Falta o campo \"dispositivo\" (o id em dispositivos_usb).")?;
             let d = e.usb.dispositivo(id).ok_or_else(|| format!("Não há dispositivo USB com id {id}."))?;
-            let para = match texto(a, "politica")? {
+            let para = match texto(a, "politica")?.as_str() {
                 "permitir" => Politica::Permitir,
                 "bloquear" => Politica::Bloquear,
                 _ => return Err("\"politica\" deve ser permitir ou bloquear.".into()),

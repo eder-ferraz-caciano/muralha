@@ -177,16 +177,46 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
     Ok(p)
 }
 
-// As propostas pendentes, da mais velha à mais nova (arquivos ilegíveis são ignorados)
+// Um nome de proposta válido (o id é sempre o nome do arquivo, nunca o que está dentro)
+pub fn id_valido(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+}
+
+// As propostas pendentes, da mais velha à mais nova. Todo arquivo `<id>.json` da pasta conta:
+// o que não dá para ler (JSON quebrado, tipo desconhecido, link simbólico, grande demais)
+// vira uma proposta vazia, que a tela mostra como INVÁLIDA e deixa recusar
 pub fn propostas() -> Vec<Proposta> {
     let Ok(entradas) = std::fs::read_dir(pasta_propostas()) else {
         return Vec::new();
     };
     let mut v: Vec<Proposta> = entradas
         .flatten()
-        .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
-        .filter_map(|e| std::fs::read_to_string(e.path()).ok())
-        .filter_map(|t| serde_json::from_str(&t).ok())
+        .filter_map(|e| {
+            let nome = e.file_name().to_string_lossy().into_owned();
+            let id = nome.strip_suffix(".json")?.to_string();
+            if !id_valido(&id) {
+                return None;
+            }
+            let lida = e
+                .file_type()
+                .ok()
+                .filter(|t| t.is_file())
+                .and_then(|_| e.metadata().ok())
+                .filter(|m| m.len() <= 64 * 1024)
+                .and_then(|_| std::fs::read_to_string(e.path()).ok())
+                .and_then(|t| serde_json::from_str::<Proposta>(&t).ok());
+            // Quando: a hora do arquivo, não o texto de dentro
+            let quando = e
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .map(|t| chrono::DateTime::<chrono::Local>::from(t).format("%d/%m/%Y %H:%M:%S").to_string())
+                .unwrap_or_default();
+            Some(match lida {
+                Some(p) => Proposta { id, quando, motivo: cortar(&p.motivo, 500), ..p },
+                None => Proposta { id, quando, titulo: String::new(), mudancas: Vec::new(), motivo: String::new(), risco: String::new() },
+            })
+        })
         .collect();
     v.sort_by(|a, b| a.id.cmp(&b.id));
     v
@@ -194,7 +224,7 @@ pub fn propostas() -> Vec<Proposta> {
 
 // Tira uma proposta da fila (a tela chama ao aplicar ou recusar)
 pub fn remover(id: &str) -> Result<(), String> {
-    if id.is_empty() || !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-') {
+    if !id_valido(id) {
         return Err("Proposta inválida.".into());
     }
     match std::fs::remove_file(pasta_propostas().join(format!("{id}.json"))) {

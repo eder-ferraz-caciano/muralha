@@ -47,7 +47,9 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
   - O dono vê o texto exato gerado pelo Muralha, o risco recalculado no estado de agora e, à
     parte, o motivo do assistente, como citação de "texto de fora".
   - A fila tem no máximo 20 propostas, sem repetidas. Os campos são estritos: campo de outro
-    tipo, protocolo fora de tcp/udp e motivo acima de 500 caracteres são recusados.
+    tipo, protocolo fora de tcp/udp e motivo acima de 500 caracteres são recusados. Também é
+    recusada a mudança que não mudaria nada ou não tem onde aplicar, como fechar uma porta
+    fechada ou mover uma placa de rede que não existe.
   - Cada proposta é um arquivo exclusivo (0600), numa pasta 0700. A tela tira o arquivo ao
     aplicar ou recusar.
   - **A tela não confia no arquivo da fila**, porque um programa do mesmo usuário pode escrever
@@ -55,12 +57,16 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
     - o título e o risco mostrados são sempre gerados de novo a partir das mudanças;
     - a proposta é conferida de novo: uma mudança só, de um tipo que o MCP propõe e com valores
       válidos no estado de agora;
-    - a que não confere aparece como **INVÁLIDA** e só pode ser recusada;
+    - todo arquivo `<id>.json` da pasta aparece. O id é o nome do arquivo, e a hora é a do
+      arquivo. JSON quebrado, tipo desconhecido, link simbólico ou arquivo grande demais viram
+      proposta **INVÁLIDA**, que só pode ser recusada. Nada ocupa a fila sem aparecer;
+    - o motivo é limpo e cortado em 500 caracteres também na leitura;
     - com o MCP desligado, a fila não é lida.
 - **Interruptor:**
   - Só a tela liga e desliga, e cada mudança vai para o registro.
   - Com o Muralha aberto, uma mudança no arquivo feita por outro programa é desfeita em até 3 s,
-    com aviso e registro.
+    com aviso e registro. Nesses segundos, o servidor ainda pode responder leituras, todas
+    anotadas no registro; mudanças continuam só como proposta.
   - Limite honesto: com o Muralha fechado, um programa do seu usuário pode mudar o arquivo.
     Quando a tela abre, ela mostra o valor real.
 - **Prompt injection:**

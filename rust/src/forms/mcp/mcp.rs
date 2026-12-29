@@ -105,7 +105,10 @@ impl FrmMcp {
                 let _ = arquivos::auditar("(tela) recusar proposta", &p.id, "recusada pelo dono");
                 avisos::sucesso(ui, "Proposta recusada", "Nada foi mudado.");
             }
-            Err(e) => avisos::erro(ui, "Não deu para recusar", &e),
+            Err(e) => {
+                let _ = arquivos::auditar("(tela) recusar proposta", &p.id, &format!("falhou: {e}"));
+                avisos::erro(ui, "Não deu para recusar", &e);
+            }
         }
         self.lstPropostas.set_item_index(ui, -1);
         mostrar(ui);

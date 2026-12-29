@@ -233,7 +233,8 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
             if aceita && real {
                 r(
                     Nivel::Critico,
-                    format!("A zona {para} aceita TUDO: a interface {interface} deixaria a internet entrar em qualquer porta deste PC."),
+                    format!("A zona {para} aceita TUDO: a interface {interface} deixaria a internet entrar em qualquer porta deste PC.{}",
+                        if estado.ssh.ativo && !estado.ssh.tem_chave { " Inclusive no SSH, que está ligado e entra com senha." } else { "" }),
                 )
             } else if real && !expostos.is_empty() {
                 r(
