@@ -14,6 +14,18 @@ fn esperar(h: &mut Headless, segundos: f64) {
     }
 }
 
+// Avança o relógio até a condição valer; o limite é tempo REAL (o runner do CI é lento e o
+// segundo plano roda em thread de verdade), então nunca lê a tela antes da volta do trabalho
+fn esperar_ate(h: &mut Headless, o_que: &str, mut cond: impl FnMut(&Headless) -> bool) {
+    let limite = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while !cond(h) {
+        assert!(std::time::Instant::now() < limite, "tempo esgotado esperando: {o_que}");
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        h.advance(0.05);
+    }
+    h.settle();
+}
+
 // A política do dispositivo no último estado
 fn politica(id: u32) -> Politica {
     conexao::ultimo().unwrap().usb.dispositivo(id).unwrap().politica
@@ -28,6 +40,7 @@ fn confirmar(h: &mut Headless) {
         h.settle();
     }
     h.ui.click(p.btnConfirmar.id());
+    esperar_ate(h, "a caixa de confirmação fechar", |h| !p.pnlConfirmacao.visible(&h.ui));
     esperar(h, 1.0);
 }
 
@@ -56,7 +69,10 @@ fn usb_na_simulacao() {
     confirmar(&mut h);
     assert!(p.lblUsbNovo.text(&h.ui).contains("Desfaz sozinho"));
     h.ui.click(p.btnUsbNovoBloquear.id());
-    esperar(&mut h, 1.0);
+    // "Desfazer agora" aplica em segundo plano e só depois devolve o aviso do pendrive
+    esperar_ate(&mut h, "a volta do teclado e o aviso do pendrive", |h| {
+        politica(3) == Politica::Permitir && p.pnlUsbNovo.visible(&h.ui) && p.lblUsbNovo.text(&h.ui).contains("Ultra USB")
+    });
     assert_eq!(politica(3), Politica::Permitir);
     assert!(p.pnlUsbNovo.visible(&h.ui) && p.lblUsbNovo.text(&h.ui).contains("Ultra USB"), "aviso perdido: {}", p.lblUsbNovo.text(&h.ui));
     // Com outra confirmação aberta, o botão do aviso não some com ele
