@@ -353,3 +353,34 @@ fn qa5_legitima_substitui_invalida_e_segredo_invisivel() {
     assert!(r.unwrap_err().contains("faixa"));
     let _ = std::fs::remove_dir_all(p);
 }
+
+#[test]
+fn qa6_segredos_por_palavra_e_fila_cheia() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let o = ferramentas::ocultar_segredos;
+    for (e, fica, some) in [
+        ("Authorization: Bearer abc.def.ghi resto", "resto", "abc.def"),
+        ("TOKEN = abc fim", "fim", "abc"),
+        ("to\u{2060}ken=abc1 x\u{00AD}y", "x", "abc1"),
+        ("inicio -----BEGIN KEY-----\nAAA\n-----END KEY----- depois", "depois", "AAA"),
+    ] {
+        let r = o(e);
+        assert!(r.contains(fica) && !r.contains(some), "{e:?} -> {r:?}");
+    }
+    let p = preparar("qa6");
+    arquivos::definir_ligado(true).unwrap();
+    ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8200", "motivo": "x -----BEGIN K-----\"}{"})).unwrap();
+    for l in std::fs::read_to_string(arquivos::arquivo_auditoria()).unwrap().lines() {
+        assert!(serde_json::from_str::<serde_json::Value>(l).is_ok(), "{l}");
+    }
+    // Fila cheia: a legítima ainda toma o lugar do arquivo trocado
+    let id = arquivos::propostas()[0].id.clone();
+    for i in 0..19 {
+        ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": (9300 + i).to_string(), "motivo": "x"})).unwrap();
+    }
+    let f = arquivos::pasta_propostas().join(format!("{id}.json"));
+    std::fs::write(&f, std::fs::read_to_string(&f).unwrap().replace("8200", "4444")).unwrap();
+    ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8200", "motivo": "y"})).unwrap();
+    assert!(arquivos::propostas().iter().all(|x| x.erro.is_none()));
+    let _ = std::fs::remove_dir_all(p);
+}

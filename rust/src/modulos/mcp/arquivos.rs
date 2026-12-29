@@ -153,6 +153,13 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         use std::os::unix::fs::PermissionsExt;
         let _ = std::fs::set_permissions(&pasta, std::fs::Permissions::from_mode(0o700));
     }
+    // O nome está ocupado por um arquivo trocado por fora (INVÁLIDA)? A legítima toma o lugar
+    // (antes do limite: a troca não aumenta a fila)
+    let id = nome_de(&mudancas);
+    if propostas().iter().any(|x| x.id == id && x.erro.is_some()) {
+        let _ = remover(&id);
+        let _ = auditar("(muralha) substituir inválida", &id, "conteúdo trocado por fora deu lugar à proposta legítima");
+    }
     if propostas().iter().any(|p| p.erro.is_none() && p.mudancas == mudancas) {
         return Err("Essa mesma mudança já está na fila, esperando o dono.".into());
     }
@@ -162,7 +169,6 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
     let agora = chrono::Local::now();
     // O nome é o resumo (sha256) das mudanças: a mesma mudança tem sempre o mesmo arquivo,
     // e a criação exclusiva recusa a repetida mesmo com várias chamadas ao mesmo tempo
-    let id = nome_de(&mudancas);
     let p = Proposta {
         id: id.clone(),
         quando: agora.format("%d/%m/%Y %H:%M:%S").to_string(),
@@ -174,11 +180,6 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         ordem: 0,
     };
     let texto = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;
-    // O nome está ocupado por um arquivo trocado por fora (INVÁLIDA)? A legítima toma o lugar
-    if propostas().iter().any(|x| x.id == id && x.erro.is_some()) {
-        let _ = remover(&id);
-        let _ = auditar("(muralha) substituir inválida", &id, "conteúdo trocado por fora deu lugar à proposta legítima");
-    }
     let mut f = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)

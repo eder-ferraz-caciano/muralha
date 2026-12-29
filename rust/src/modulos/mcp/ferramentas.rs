@@ -80,7 +80,7 @@ fn esquema_proposta() -> Value {
 // Executa uma ferramenta: confere o interruptor, audita e devolve o JSON da resposta.
 // O erro é texto para o assistente (também auditado).
 pub fn chamar(nome: &str, argumentos: &Value) -> Result<Value, String> {
-    let args_texto = ocultar_segredos(&argumentos.to_string());
+    let args_texto = ocultar_no_json(argumentos).to_string();
     if !arquivos::ligado() {
         let _ = arquivos::auditar(nome, &args_texto, "recusado: MCP desligado no Muralha");
         return Err("O MCP está desligado no Muralha. O dono liga em \"Assistente\".".into());
@@ -144,35 +144,73 @@ pub fn externo(texto: &str) -> Value {
 
 // Troca o valor de linhas com cara de segredo (token=, senha:, chave privada) por [oculto]
 pub fn ocultar_segredos(texto: &str) -> String {
-    // Invisíveis e largura total saem antes, para não esconder a palavra-chave
-    let texto: String = crate::modulos::mcp::arquivos::sem_controles(texto)
+    // Sem invisíveis (categoria Cf, controles) e com largura total virando ASCII
+    let texto: String = arquivos::sem_controles(texto)
         .chars()
+        .filter(|c| !matches!(*c as u32, 0x00AD | 0x034F | 0x061C | 0x115F | 0x1160 | 0x17B4 | 0x17B5 | 0x180B..=0x180F | 0x2060..=0x206F | 0x3164 | 0xFE00..=0xFE0F | 0xFFA0 | 0xFFF0..=0xFFFB | 0x1D173..=0x1D17A | 0xE0000..=0xE0FFF))
         .map(|c| if ('\u{FF01}'..='\u{FF5E}').contains(&c) { char::from_u32(c as u32 - 0xFEE0).unwrap_or(c) } else { c })
         .collect();
+    // Chave privada: só o bloco BEGIN…END some; o texto em volta fica
+    let mut texto = texto;
+    while let Some(i) = texto.to_lowercase().find("-----begin") {
+        let resto = texto[i..].to_lowercase();
+        let fim = resto
+            .find("-----end")
+            .and_then(|e| resto[e + 8..].find("-----").map(|k| i + e + 8 + k + 5))
+            .unwrap_or(texto.len());
+        texto = format!("{}[chave privada oculta]{}", &texto[..i], &texto[fim..]);
+    }
     const CHAVES: [&str; 12] = ["token", "secret", "senha", "password", "passwd", "api_key", "apikey", "api-key", "authorization", "bearer", "_auth", "private_key"];
+    let tem_chave = |p: &str| {
+        let b = p.to_lowercase();
+        CHAVES.iter().any(|c| b.contains(c))
+    };
+    // Palavra a palavra: a chave fica, o valor que vem depois (no mesmo pedaço ou no seguinte) vira [oculto]
     texto
         .lines()
         .map(|l| {
-            let baixo = l.to_lowercase();
-            if let Some(i) = baixo.find("-----begin") {
-                return format!("{}[chave privada oculta]", ocultar_segredos(&l[..i]));
-            }
-            match CHAVES.iter().filter_map(|c| baixo.find(c).map(|i| i + c.len())).min() {
-                Some(fim) => {
-                    // Corta depois do separador que vem a seguir (= : ou espaço)
-                    let resto = &l[fim.min(l.len())..];
-                    // Oculta só o valor (até o próximo espaço), não o resto da linha
-                    let corte = resto.find(['=', ':', ' ']).map(|i| fim + i + 1).unwrap_or(l.len()).min(l.len());
-                    let depois = l[corte..].trim_start();
-                    let fim_valor = depois.find(char::is_whitespace).unwrap_or(depois.len());
-                    let seguinte = &depois[fim_valor..];
-                    format!("{}[oculto]{}", &l[..corte], if seguinte.is_empty() { String::new() } else { ocultar_segredos(seguinte) })
+            let mut saida = Vec::new();
+            let mut esconder_proxima = false;
+            for p in l.split(' ') {
+                let so_sep = !p.is_empty() && p.chars().all(|c| matches!(c, '=' | ':'));
+                if p.is_empty() || so_sep {
+                    saida.push(p.to_string());
+                    continue;
                 }
-                None => l.to_string(),
+                if esconder_proxima && !(tem_chave(p) && p.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ':' | '='))) {
+                    saida.push("[oculto]".into());
+                    esconder_proxima = false;
+                    continue;
+                }
+                if tem_chave(p) {
+                    match p.find(['=', ':']) {
+                        Some(k) if k + 1 < p.len() && !tem_chave(&p[k + 1..]) => {
+                            saida.push(format!("{}[oculto]", &p[..=k]));
+                            esconder_proxima = false;
+                        }
+                        _ => {
+                            saida.push(p.to_string());
+                            esconder_proxima = true;
+                        }
+                    }
+                    continue;
+                }
+                saida.push(p.to_string());
             }
+            saida.join(" ")
         })
         .collect::<Vec<_>>()
         .join("\n")
+}
+
+// Oculta segredos em cada texto de um JSON (o JSON continua válido)
+pub fn ocultar_no_json(v: &Value) -> Value {
+    match v {
+        Value::String(t) => Value::String(ocultar_segredos(t)),
+        Value::Array(a) => Value::Array(a.iter().map(ocultar_no_json).collect()),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), ocultar_no_json(x))).collect()),
+        x => x.clone(),
+    }
 }
 
 // Corta num limite de caracteres

@@ -88,7 +88,10 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
   - Trechos com cara de segredo (`token=`, `senha:`, `Authorization: Bearer`, chave privada) são
     trocados por `[oculto]`. Isso vale para o texto de fora, o motivo das propostas e os
     argumentos anotados no registro de auditoria. Caracteres invisíveis e letras de largura
-    total saem antes da busca, e só o valor é trocado (o resto do texto continua).
+    total saem antes da busca. A busca é por palavra: a chave fica e o valor seguinte vira
+    `[oculto]` (inclusive `Authorization: Bearer X` e `TOKEN = X`); de uma chave privada some só
+    o bloco BEGIN…END. Nos argumentos do registro, cada texto do JSON é tratado à parte, e a
+    linha continua sendo JSON válido.
 - **Auditoria:**
   - Cada chamada vira uma linha em `~/.local/share/muralha/mcp-auditoria.log`, aberto com
     O_APPEND e permissão 0600. Entram as recusadas (desligado, argumento desconhecido) e o que a
