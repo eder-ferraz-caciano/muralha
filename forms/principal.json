@@ -46,8 +46,8 @@
       {
         "class": "NavigationRail",
         "name": "navSecoes",
-        "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Proteção",
-        "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:verified_user",
+        "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Assistente;Proteção",
+        "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:smart_toy;material:verified_user",
         "style": "sidebar",
         "fab_icon": "",
         "on_change": "navSecoes_change"
@@ -200,7 +200,7 @@
         "class": "FormStack",
         "name": "pilhaSecoes",
         "align": "client",
-        "tab_forms": "frmSaude;frmZonas;frmAcoes;frmPresets;frmHistorico;frmBloqueios;frmUsb;frmSsh;frmVigia;frmProtecao",
+        "tab_forms": "frmSaude;frmZonas;frmAcoes;frmPresets;frmHistorico;frmBloqueios;frmUsb;frmSsh;frmVigia;frmMcp;frmProtecao",
         "tab_index": 0,
         "margins": [
           16,

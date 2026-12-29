@@ -28,9 +28,9 @@ def gravar(caminho, dados):
         f.write("\n")
 
 # #region Principal
-SECOES = ["Saúde", "Zonas", "Ações", "Presets", "Histórico", "Bloqueios", "USB", "SSH", "Vigia", "Proteção"]
-ICONES = ["material:health_and_safety", "material:layers", "material:tune", "material:checklist", "material:history", "material:block", "material:usb", "material:terminal", "material:policy", "material:verified_user"]
-FORMS = ["frmSaude", "frmZonas", "frmAcoes", "frmPresets", "frmHistorico", "frmBloqueios", "frmUsb", "frmSsh", "frmVigia", "frmProtecao"]
+SECOES = ["Saúde", "Zonas", "Ações", "Presets", "Histórico", "Bloqueios", "USB", "SSH", "Vigia", "Assistente", "Proteção"]
+ICONES = ["material:health_and_safety", "material:layers", "material:tune", "material:checklist", "material:history", "material:block", "material:usb", "material:terminal", "material:policy", "material:smart_toy", "material:verified_user"]
+FORMS = ["frmSaude", "frmZonas", "frmAcoes", "frmPresets", "frmHistorico", "frmBloqueios", "frmUsb", "frmSsh", "frmVigia", "frmMcp", "frmProtecao"]
 principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — firewall", width=1280, height=840,
     min_width=1100, min_height=700, padding=8, on_show="frmPrincipal_show", filhos=[
     c("Timer", "tmrJanela", interval=200, enabled=True, on_timer="tmrJanela_timer"),
@@ -359,6 +359,32 @@ vigia = form("frmVigia", "Vigia", [
 gravar("forms/vigia/vigia.json", vigia)
 # #endregion
 
+# #region Assistente (MCP)
+mcp = form("frmMcp", "Assistente", [
+    c("Timer", "tmrMcp", interval=2000, enabled=True, on_timer="tmrMcp_timer"),
+    c("Banner", "bnrMcp", align="top", auto_size=True, margins=[0, 0, 0, 12]),
+    c("Panel", "pnlMcpTopo", style="card", align="top", height=92, filhos=[
+        c("Switch", "swtMcp", align="top", height=32, text="Permitir que um assistente de IA leia o Muralha e proponha mudanças (MCP)", on_change="swtMcp_change"),
+        c("Label", "lblMcpEstado", align="client", style="status", wrap=True, v_align="center", text=""),
+    ]),
+    c("Panel", "pnlMcpDireita", align="right", width=520, margins=[12, 12, 0, 0], filhos=[
+        cartao("pnlMcpComo", "Como conectar o assistente", [c("Markdown", "mdMcpComo", align="client", text="", selectable=True)], align="top", height=250),
+        cartao("pnlMcpAuditoria", "Registro de auditoria (cada chamada; só acrescenta)", [c("Markdown", "mdAuditoria", align="client", text="", selectable=True)], align="client", margins=[0, 12, 0, 0]),
+    ]),
+    c("Panel", "pnlPropostas", style="card", align="client", margins=[0, 12, 0, 0], filhos=[
+        c("Label", "lblPropostasRotulo", align="top", height=20, style="caption", text="Propostas do assistente: nada é aplicado sem você"),
+        c("Panel", "pnlPropBotoes", align="bottom", height=44, margins=[0, 8, 0, 0], filhos=[
+            c("Button", "btnRevisar", align="right", width=190, icon="material:fact_check", text="Revisar e aplicar…", on_click="btnRevisar_click"),
+            c("Button", "btnRecusar", align="right", width=130, style="secondary", icon="material:close", text="Recusar", margins=[0, 0, 8, 0], on_click="btnRecusar_click"),
+            c("Label", "lblPropostas", align="client", style="status", wrap=True, v_align="center", text=""),
+        ]),
+        c("ListBox", "lstPropostas", align="top", height=200, item_height=44, on_change="lstPropostas_change"),
+        c("Markdown", "mdProposta", align="client", text="", selectable=True, margins=[0, 8, 0, 0]),
+    ]),
+])
+gravar("forms/mcp/mcp.json", mcp)
+# #endregion
+
 # #region Projeto
 p = os.path.join(RAIZ, "Muralha.aylisproj")
 proj = json.load(open(p))
@@ -366,7 +392,7 @@ arquivos = {"frmPrincipal": "forms/principal.json", "frmSaude": "forms/saude/sau
             "frmAcoes": "forms/acoes/acoes.json", "frmPresets": "forms/presets/presets.json",
             "frmHistorico": "forms/historico/historico.json", "frmBloqueios": "forms/bloqueios/bloqueios.json",
             "frmUsb": "forms/usb/usb.json", "frmSsh": "forms/ssh/ssh.json",
-            "frmVigia": "forms/vigia/vigia.json", "frmProtecao": "forms/protecao/protecao.json"}
+            "frmVigia": "forms/vigia/vigia.json", "frmMcp": "forms/mcp/mcp.json", "frmProtecao": "forms/protecao/protecao.json"}
 proj["forms"] = [{"name": n, "file": f, "auto_create": n == "frmPrincipal"} for n, f in arquivos.items()]
 json.dump(proj, open(p, "w"), indent=2, ensure_ascii=False)
 # #endregion

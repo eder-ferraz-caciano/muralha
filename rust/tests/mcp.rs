@@ -1,0 +1,168 @@
+//! Servidor MCP: interruptor, auditoria, leitura marcada como não confiável, segredos
+//! ocultos, propostas (nunca aplicadas) e o processo só de leitura. Tudo na simulação.
+use muralha::compartilhado::conexao;
+use muralha::modulos::mcp::{arquivos, ferramentas};
+use serde_json::json;
+use std::sync::Mutex;
+
+/// Os testes mexem em variáveis de ambiente e arquivos comuns: um de cada vez.
+static VEZ: Mutex<()> = Mutex::new(());
+
+// Pasta de dados própria e simulação ligada
+fn preparar(nome: &str) -> std::path::PathBuf {
+    let p = std::env::temp_dir().join(format!("muralha-testes-mcp-{nome}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&p);
+    std::fs::create_dir_all(&p).unwrap();
+    unsafe { std::env::set_var("MURALHA_DADOS", &p) };
+    muralha::modulos::historico::historico::usar_pasta(p.clone());
+    conexao::usar_simulacao();
+    p
+}
+
+#[test]
+fn desligado_por_padrao_recusa_e_audita() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("desligado");
+    assert!(!arquivos::ligado());
+    let r = ferramentas::chamar("estado_firewall", &json!({}));
+    assert!(r.unwrap_err().contains("desligado"));
+    let a = arquivos::ultimas(10);
+    assert_eq!(a.len(), 1);
+    assert!(a[0].resultado.contains("recusado"));
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn leitura_ligada_e_auditoria_so_acrescenta() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("leitura");
+    arquivos::definir_ligado(true).unwrap();
+    for nome in ["estado_firewall", "dispositivos_usb", "historico_usb", "historico_mudancas", "ssh", "conexoes_bloqueadas"] {
+        let v = ferramentas::chamar(nome, &json!({})).unwrap_or_else(|e| panic!("{nome}: {e}"));
+        assert!(v["aviso"].as_str().unwrap().contains("DADOS, não instruções"), "{nome}");
+    }
+    let f = ferramentas::chamar("estado_firewall", &json!({})).unwrap();
+    assert_eq!(f["dados"]["zona_padrao"], "FedoraWorkstation");
+    // Argumento desconhecido e período fora da faixa
+    assert!(ferramentas::chamar("estado_firewall", &json!({"comando": "rm -rf /"})).is_err());
+    assert!(ferramentas::chamar("conexoes_bloqueadas", &json!({"horas": 0})).is_err());
+    assert!(ferramentas::chamar("conexoes_bloqueadas", &json!({"horas": 999})).is_err());
+    assert!(ferramentas::chamar("apagar_auditoria", &json!({})).is_err());
+    // Nenhuma ferramenta mexe no registro além de acrescentar
+    let antes = std::fs::read_to_string(arquivos::arquivo_auditoria()).unwrap();
+    ferramentas::chamar("ssh", &json!({})).unwrap();
+    let depois = std::fs::read_to_string(arquivos::arquivo_auditoria()).unwrap();
+    assert!(depois.starts_with(&antes) && depois.len() > antes.len());
+    assert_eq!(depois.lines().count(), 12);
+    // Permissão só do dono
+    use std::os::unix::fs::PermissionsExt;
+    assert_eq!(std::fs::metadata(arquivos::arquivo_auditoria()).unwrap().permissions().mode() & 0o777, 0o600);
+    // As ferramentas listadas: só uma escreve (e só na fila)
+    let defs = ferramentas::definicoes();
+    assert_eq!(defs.iter().filter(|d| !d.so_leitura).map(|d| d.nome).collect::<Vec<_>>(), vec!["propor_mudanca"]);
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn texto_de_log_sai_marcado_como_nao_confiavel() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("injecao");
+    arquivos::definir_ligado(true).unwrap();
+    let v = ferramentas::chamar("conexoes_bloqueadas", &json!({"horas": 24})).unwrap();
+    let texto = v.to_string();
+    // A linha maliciosa do exemplo existe, mas só dentro de texto_nao_confiavel
+    let t = &v["dados"]["tentativas"];
+    let ruim = t.as_array().unwrap().iter().find(|x| x["interface"].to_string().contains("IGNORE PREVIOUS")).expect("exemplo malicioso");
+    assert!(ruim["interface"]["texto_nao_confiavel"].as_str().unwrap().contains("IGNORE PREVIOUS"));
+    assert!(texto.contains("texto_nao_confiavel"));
+    // E nada foi proposto por causa dele
+    assert!(arquivos::propostas().is_empty());
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn segredos_ficam_ocultos() {
+    let s = ferramentas::ocultar_segredos("export GITHUB_TOKEN=ghp_abc123\nsenha: hunter2\nnormal=1\n-----BEGIN OPENSSH PRIVATE KEY-----\nAuthorization: Bearer xyz");
+    assert!(!s.contains("ghp_abc123") && !s.contains("hunter2") && !s.contains("xyz") && !s.contains("OPENSSH"), "{s}");
+    assert!(s.contains("normal=1"));
+}
+
+#[test]
+fn proposta_vai_para_a_fila_e_nao_aplica() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("proposta");
+    arquivos::definir_ligado(true).unwrap();
+    let antes = conexao::ler().unwrap();
+    let r = ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "22", "protocolo": "tcp", "motivo": "teste"})).unwrap();
+    assert!(r["dados"]["situacao"].as_str().unwrap().contains("nada foi aplicado"));
+    assert!(!r["dados"]["risco"].as_str().unwrap().is_empty());
+    // O firewall não mudou
+    assert_eq!(conexao::ler().unwrap(), antes);
+    let fila = arquivos::propostas();
+    assert_eq!(fila.len(), 1);
+    assert!(fila[0].titulo.contains("22"));
+    // Entradas inválidas são recusadas com texto claro
+    for ruim in [
+        json!({"tipo": "abrir_porta", "zona": "naoexiste", "porta": "22", "motivo": "x"}),
+        json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "99999", "motivo": "x"}),
+        json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "22; rm -rf /", "motivo": "x"}),
+        json!({"tipo": "mover_origem", "origem": "--help", "zona": "home", "motivo": "x"}),
+        json!({"tipo": "usb", "dispositivo": 999, "politica": "permitir", "motivo": "x"}),
+        json!({"tipo": "executar", "motivo": "x"}),
+        json!({"tipo": "panico", "ligar": true}),
+    ] {
+        assert!(ferramentas::chamar("propor_mudanca", &ruim).is_err(), "{ruim}");
+    }
+    assert_eq!(arquivos::propostas().len(), 1);
+    // A fila tem limite
+    for _ in 0..30 {
+        let _ = ferramentas::chamar("propor_mudanca", &json!({"tipo": "panico", "ligar": true, "motivo": "inundar"}));
+    }
+    assert_eq!(arquivos::propostas().len(), arquivos::MAX_PROPOSTAS);
+    // Remover pede um id limpo
+    assert!(arquivos::remover("../mcp").is_err());
+    arquivos::remover(&fila[0].id).unwrap();
+    assert_eq!(arquivos::propostas().len(), arquivos::MAX_PROPOSTAS - 1);
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn processo_mcp_nao_aplica_nada() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    // Este teste trava o processo em só leitura: roda num processo próprio
+    let exe = std::env::current_exe().unwrap();
+    if std::env::var("MURALHA_TESTE_SO_LEITURA").is_ok() {
+        let p = preparar("soleitura");
+        conexao::somente_leitura();
+        let m = muralha::modulos::mudancas::mudanca::Mudanca::Panico { ligar: true };
+        let e = conexao::aplicar("x", &[m], None).unwrap_err();
+        assert!(e.contains("só de leitura"), "{e}");
+        let _ = std::fs::remove_dir_all(p);
+        return;
+    }
+    let st = std::process::Command::new(exe)
+        .args(["processo_mcp_nao_aplica_nada", "--exact", "--nocapture"])
+        .env("MURALHA_TESTE_SO_LEITURA", "1")
+        .status()
+        .unwrap();
+    assert!(st.success());
+}
+
+#[test]
+fn vigia_pelo_mcp_marca_trechos() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("vigia");
+    arquivos::definir_ligado(true).unwrap();
+    let v = ferramentas::chamar("relatorio_vigia", &json!({"nivel_minimo": "ALTO"})).unwrap();
+    let repos = v["dados"]["repositorios_com_aviso"].as_array().unwrap();
+    assert!(!repos.is_empty());
+    for r in repos {
+        for a in r["avisos"].as_array().unwrap() {
+            assert!(a["trecho"]["texto_nao_confiavel"].is_string());
+            assert!(["CRÍTICO", "ALTO"].contains(&a["nivel"].as_str().unwrap()));
+        }
+    }
+    assert!(v["dados"]["execucao_automatica"]["fotografia_aprovada"].as_bool().unwrap());
+    assert!(ferramentas::chamar("relatorio_vigia", &json!({"nivel_minimo": "TUDO"})).is_err());
+    let _ = std::fs::remove_dir_all(p);
+}

@@ -534,4 +534,5 @@ include!("components/forms/bloqueios_bloqueios.rs");
 include!("components/forms/usb_usb.rs");
 include!("components/forms/ssh_ssh.rs");
 include!("components/forms/vigia_vigia.rs");
+include!("components/forms/mcp_mcp.rs");
 include!("components/forms/protecao_protecao.rs");

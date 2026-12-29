@@ -1,0 +1,250 @@
+//! Tela "Assistente (MCP)": o interruptor do servidor MCP (desligado por padrão), como
+//! conectar, a fila de propostas do assistente (revisar pela confirmação comum ou recusar)
+//! e o registro de auditoria de cada chamada.
+
+#[allow(unused_imports)]
+use aylis::prelude::*;
+use std::sync::Mutex;
+
+use crate::compartilhado::texto::{item, md, plural};
+use crate::compartilhado::{avisos, confirmacao};
+use crate::generated::FrmMcp;
+use crate::modulos::mcp::arquivos::{self, Proposta};
+
+// #region Estado
+/// A tela não guarda estado no form: a fila e o registro vêm dos arquivos.
+#[derive(Default)]
+pub struct Data {}
+
+/// A proposta que está na caixa de confirmação (sai da fila quando for aplicada).
+static EM_REVISAO: Mutex<Option<String>> = Mutex::new(None);
+/// O que a tela mostrou por último (redesenha só quando muda).
+static VISTO: Mutex<Option<(Vec<String>, usize)>> = Mutex::new(None);
+
+// Os handlers têm o nome do componente (`btnSalvar_click`).
+#[allow(non_snake_case)]
+impl FrmMcp {
+    // A seção apareceu: o interruptor como está gravado e tudo redesenhado
+    pub fn frmMcp_show(&mut self, ui: &mut Ui, _sender: crate::generated::Form) {
+        self.swtMcp.set_checked(ui, arquivos::ligado());
+        if let Ok(mut v) = VISTO.lock() {
+            *v = None;
+        }
+        mostrar(ui);
+    }
+
+    // A cada 2 s: novas propostas ou chamadas aparecem sem clicar
+    pub fn tmrMcp_timer(&mut self, ui: &mut Ui, _sender: crate::generated::Timer) {
+        mostrar(ui);
+    }
+
+    // Liga ou desliga o servidor (vale na próxima chamada do assistente)
+    pub fn swtMcp_change(&mut self, ui: &mut Ui, _sender: crate::generated::Switch, value: bool) {
+        if value == arquivos::ligado() {
+            return;
+        }
+        match arquivos::definir_ligado(value) {
+            Ok(()) if value => avisos::sucesso(ui, "Assistente liberado", "Ele pode ler o Muralha e propor mudanças; nada é aplicado sem você."),
+            Ok(()) => avisos::sucesso(ui, "Assistente desligado", "As próximas chamadas serão recusadas (e anotadas no registro)."),
+            Err(e) => {
+                self.swtMcp.set_checked(ui, !value);
+                avisos::erro(ui, "Não deu para gravar", &e);
+            }
+        }
+        if let Ok(mut v) = VISTO.lock() {
+            *v = None;
+        }
+        mostrar(ui);
+    }
+
+    // Escolheu uma proposta: mostra o detalhe
+    pub fn lstPropostas_change(&mut self, ui: &mut Ui, _sender: crate::generated::ListBox, _value: String) {
+        mostrar_proposta(ui);
+    }
+
+    // Abre a confirmação comum com o texto exato e o risco (o polkit pede a senha ao aplicar)
+    pub fn btnRevisar_click(&mut self, ui: &mut Ui, _sender: crate::generated::Button) {
+        let Some(p) = escolhida(ui) else {
+            avisos::erro(ui, "Escolha uma proposta", "Clique numa proposta da lista.");
+            return;
+        };
+        if confirmacao::aberta() {
+            avisos::erro(ui, "Termine a confirmação aberta", "Aplique ou cancele a mudança que está na tela.");
+            return;
+        }
+        if let Ok(mut r) = EM_REVISAO.lock() {
+            *r = Some(p.id.clone());
+        }
+        confirmacao::pedir(ui, &format!("Proposta do assistente: {}", p.titulo), p.mudancas.clone(), None);
+    }
+
+    // Tira a proposta da fila sem aplicar
+    pub fn btnRecusar_click(&mut self, ui: &mut Ui, _sender: crate::generated::Button) {
+        let Some(p) = escolhida(ui) else {
+            avisos::erro(ui, "Escolha uma proposta", "Clique numa proposta da lista.");
+            return;
+        };
+        match arquivos::remover(&p.id) {
+            Ok(()) => {
+                let _ = arquivos::auditar("(tela) recusar proposta", &p.id, "recusada pelo dono");
+                avisos::sucesso(ui, "Proposta recusada", "Nada foi mudado.");
+            }
+            Err(e) => avisos::erro(ui, "Não deu para recusar", &e),
+        }
+        self.lstPropostas.set_item_index(ui, -1);
+        mostrar(ui);
+    }
+}
+// #endregion
+
+// #region Depois da confirmação
+// A confirmação aplicou: se era uma proposta, ela sai da fila
+pub fn depois_de_aplicar(ui: &mut Ui) {
+    let id = EM_REVISAO.lock().ok().and_then(|mut r| r.take());
+    if let Some(id) = id {
+        let _ = arquivos::remover(&id);
+        let _ = arquivos::auditar("(tela) aplicar proposta", &id, "aplicada pelo dono");
+        if let Some(t) = FrmMcp::components(ui) {
+            t.lstPropostas.set_item_index(ui, -1);
+        }
+        mostrar(ui);
+    }
+}
+
+// A confirmação foi cancelada: a proposta continua na fila
+pub fn depois_de_cancelar() {
+    if let Ok(mut r) = EM_REVISAO.lock() {
+        *r = None;
+    }
+}
+
+// Quantas propostas esperam (para o aviso no cabeçalho)
+pub fn pendentes() -> usize {
+    arquivos::propostas().len()
+}
+// #endregion
+
+// #region Montagem
+// A proposta escolhida na lista
+fn escolhida(ui: &Ui) -> Option<Proposta> {
+    let t = FrmMcp::components(ui)?;
+    let i = usize::try_from(t.lstPropostas.item_index(ui)).ok()?;
+    arquivos::propostas().into_iter().nth(i)
+}
+
+// Marca de risco
+fn marca(risco: &str) -> &'static str {
+    match risco {
+        "CRÍTICO" => "▲▲",
+        "ALTO" => "▲",
+        "MÉDIO" => "●",
+        _ => "○",
+    }
+}
+
+// Redesenha a tela (só quando a fila ou o registro mudaram)
+pub fn mostrar(ui: &mut Ui) {
+    let Some(t) = FrmMcp::components(ui) else {
+        return;
+    };
+    let ligado = arquivos::ligado();
+    let props = arquivos::propostas();
+    let auditoria = arquivos::ultimas(40);
+    let chave = (props.iter().map(|p| p.id.clone()).collect::<Vec<_>>(), auditoria.len() + usize::from(ligado) * 1000);
+    let mudou = VISTO.lock().map(|mut v| {
+        let m = v.as_ref() != Some(&chave);
+        *v = Some(chave.clone());
+        m
+    }).unwrap_or(true);
+    if !mudou {
+        return;
+    }
+    let simulacao = crate::compartilhado::conexao::simulacao_ativa();
+    // Banner e estado
+    if ligado {
+        t.bnrMcp.set_style(ui, crate::generated::BannerStyle::Warning);
+        t.bnrMcp.set_title(ui, "Assistente liberado");
+        t.bnrMcp.set_text(ui, "Um assistente de IA conectado pode LER o firewall, USB, SSH, bloqueios e o Vigia. Mudanças só como proposta, que você revisa aqui.");
+    } else {
+        t.bnrMcp.set_style(ui, crate::generated::BannerStyle::Default);
+        t.bnrMcp.set_title(ui, "Assistente desligado");
+        t.bnrMcp.set_text(ui, "Nenhum assistente consegue ler o Muralha. Ligue o interruptor abaixo se quiser usar um.");
+    }
+    t.lblMcpEstado.set_text(
+        ui,
+        if ligado {
+            "Ligado: as chamadas são respondidas e anotadas no registro ao lado. Desligue a qualquer momento."
+        } else {
+            "Desligado (padrão): toda chamada é recusada e anotada no registro."
+        },
+    );
+    t.mdMcpComo.set_text(ui, como_conectar(simulacao));
+    // Fila
+    let linhas: Vec<String> = props.iter().map(|p| item(&format!("{} {} · {} · {}", marca(&p.risco), p.risco, p.quando, p.titulo))).collect();
+    let antes = t.lstPropostas.item_index(ui);
+    t.lstPropostas.set_items(ui, &linhas);
+    t.lstPropostas.set_item_index(ui, if antes >= 0 && (antes as usize) < linhas.len() { antes } else { -1 });
+    t.lblPropostas.set_text(
+        ui,
+        if props.is_empty() { "Nenhuma proposta esperando.".to_string() } else { format!("{} esperando você.", plural(props.len(), "proposta", "propostas")) },
+    );
+    // Registro
+    t.mdAuditoria.set_text(ui, texto_auditoria(&auditoria));
+    mostrar_proposta(ui);
+}
+
+// O detalhe da proposta escolhida
+fn mostrar_proposta(ui: &mut Ui) {
+    let Some(t) = FrmMcp::components(ui) else {
+        return;
+    };
+    let p = escolhida(ui);
+    t.btnRevisar.set_enabled(ui, p.is_some());
+    t.btnRecusar.set_enabled(ui, p.is_some());
+    let texto = match p {
+        None if arquivos::propostas().is_empty() => "Quando o assistente propuser uma mudança, ela aparece aqui. **Nada é aplicado sem você**: \"Revisar e aplicar…\" abre a mesma confirmação das outras telas, com o texto exato e o risco, e o sistema pede a sua senha.".to_string(),
+        None => "Escolha uma proposta da lista.".to_string(),
+        Some(p) => {
+            let mut s = format!("### {}\n\n**Risco calculado pelo Muralha:** {} {}  \n**Quando:** {}\n\n", md(&p.titulo), marca(&p.risco), p.risco, p.quando);
+            s += "**O que muda (texto do Muralha):**\n\n";
+            for m in &p.mudancas {
+                s += &format!("- {}\n", md(&m.descricao()));
+            }
+            s += "\n**Motivo escrito pelo assistente** (texto de fora, não é do Muralha; desconfie de pedidos de pressa ou de senha):\n\n";
+            for l in p.motivo.lines() {
+                s += &format!("> {}\n", md(l));
+            }
+            s += "\n_O risco é recalculado no estado de agora quando você clicar em \"Revisar e aplicar…\"._";
+            s
+        }
+    };
+    t.mdProposta.set_text(ui, texto);
+}
+
+// Como configurar o cliente MCP (só stdio; o binário instalado)
+fn como_conectar(simulacao: bool) -> String {
+    let env = if simulacao { ",\n      \"env\": { \"MURALHA_SIMULACAO\": \"1\" }" } else { "" };
+    format!(
+        "No seu cliente MCP (Claude Desktop, Claude Code, etc.), adicione:\n\n```json\n{{\n  \"mcpServers\": {{\n    \"muralha\": {{\n      \"command\": \"muralha\",\n      \"args\": [\"--mcp\"]{env}\n    }}\n  }}\n}}\n```\n\nSó **stdio**: o Muralha não abre porta nenhuma. Ferramentas: estado do firewall, USB e histórico de USB, SSH e sessões, conexões bloqueadas, relatório do Vigia, histórico de mudanças e **propor_mudanca** (só propõe)."
+    )
+}
+
+// As últimas chamadas, da mais nova à mais velha
+fn texto_auditoria(v: &[arquivos::Entrada]) -> String {
+    if v.is_empty() {
+        return format!("Nenhuma chamada ainda.\n\nArquivo: `{}`", arquivos::arquivo_auditoria().display());
+    }
+    let mut s = String::from("| Quando | Ferramenta | Resultado |\n|---|---|---|\n");
+    for e in v {
+        // "29/12/2026 05:32:28" → "29/12 05:32:28" (cabe numa linha)
+        let quando = match e.quando.split_once(' ') {
+            Some((data, hora)) => format!("{} {hora}", data.get(..5).unwrap_or(data)),
+            None => e.quando.clone(),
+        };
+        let ferramenta: String = e.ferramenta.chars().filter(|c| !matches!(c, '`' | '|')).collect();
+        s += &format!("| {} | `{}` | {} |\n", md(&quando), ferramenta, md(&e.resultado).replace('|', "\\|"));
+    }
+    s += &format!("\nArquivo (só acrescenta): `{}`", arquivos::arquivo_auditoria().display());
+    s
+}
+// #endregion

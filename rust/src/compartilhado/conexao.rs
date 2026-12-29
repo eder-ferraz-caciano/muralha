@@ -28,6 +28,19 @@ pub fn simulacao_pedida() -> bool {
 /// A simulação está em uso (variável ou adaptador falso posto pelos testes).
 static SIMULANDO: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// Processo só de leitura (o servidor MCP): aplicar qualquer mudança é recusado.
+static SO_LEITURA: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+// Trava este processo em só leitura (não tem volta)
+pub fn somente_leitura() {
+    SO_LEITURA.store(true, std::sync::atomic::Ordering::SeqCst);
+}
+
+// Este processo é só de leitura?
+pub fn e_somente_leitura() -> bool {
+    SO_LEITURA.load(std::sync::atomic::Ordering::SeqCst)
+}
+
 // A simulação está em uso?
 pub fn simulacao_ativa() -> bool {
     simulacao_pedida() || SIMULANDO.load(std::sync::atomic::Ordering::SeqCst)
@@ -108,6 +121,9 @@ pub fn aplicar(
     lote: &[Mudanca],
     desfaz: Option<u64>,
 ) -> Result<(Registro, Estado), String> {
+    if e_somente_leitura() {
+        return Err("Este processo é só de leitura (servidor MCP): nada é aplicado por aqui.".into());
+    }
     let origem = com_firewall(|fw| {
         // Confere no estado de AGORA: o que a tela mostrava pode ter mudado com a caixa aberta
         let agora = fw.ler()?;

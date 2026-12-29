@@ -1,0 +1,217 @@
+{
+  "aylis": 1,
+  "root": {
+    "class": "Form",
+    "name": "frmMcp",
+    "caption": "Assistente",
+    "width": 1000,
+    "height": 700,
+    "padding": 0,
+    "on_show": "frmMcp_show",
+    "children": [
+      {
+        "class": "Timer",
+        "name": "tmrMcp",
+        "interval": 2000,
+        "enabled": true,
+        "on_timer": "tmrMcp_timer"
+      },
+      {
+        "class": "Banner",
+        "name": "bnrMcp",
+        "align": "top",
+        "auto_size": true,
+        "margins": [
+          0,
+          0,
+          0,
+          12
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlMcpTopo",
+        "style": "card",
+        "align": "top",
+        "height": 92,
+        "children": [
+          {
+            "class": "Switch",
+            "name": "swtMcp",
+            "align": "top",
+            "height": 32,
+            "text": "Permitir que um assistente de IA leia o Muralha e proponha mudanças (MCP)",
+            "on_change": "swtMcp_change"
+          },
+          {
+            "class": "Label",
+            "name": "lblMcpEstado",
+            "align": "client",
+            "style": "status",
+            "wrap": true,
+            "v_align": "center",
+            "text": ""
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlMcpDireita",
+        "align": "right",
+        "width": 520,
+        "margins": [
+          12,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Panel",
+            "name": "pnlMcpComo",
+            "style": "card",
+            "align": "top",
+            "height": 250,
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblMcpComoRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Como conectar o assistente"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdMcpComo",
+                "align": "client",
+                "text": "",
+                "selectable": true
+              }
+            ]
+          },
+          {
+            "class": "Panel",
+            "name": "pnlMcpAuditoria",
+            "style": "card",
+            "align": "client",
+            "margins": [
+              0,
+              12,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Label",
+                "name": "lblMcpAuditoriaRotulo",
+                "align": "top",
+                "height": 20,
+                "style": "caption",
+                "text": "Registro de auditoria (cada chamada; só acrescenta)"
+              },
+              {
+                "class": "Markdown",
+                "name": "mdAuditoria",
+                "align": "client",
+                "text": "",
+                "selectable": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "class": "Panel",
+        "name": "pnlPropostas",
+        "style": "card",
+        "align": "client",
+        "margins": [
+          0,
+          12,
+          0,
+          0
+        ],
+        "children": [
+          {
+            "class": "Label",
+            "name": "lblPropostasRotulo",
+            "align": "top",
+            "height": 20,
+            "style": "caption",
+            "text": "Propostas do assistente: nada é aplicado sem você"
+          },
+          {
+            "class": "Panel",
+            "name": "pnlPropBotoes",
+            "align": "bottom",
+            "height": 44,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ],
+            "children": [
+              {
+                "class": "Button",
+                "name": "btnRevisar",
+                "align": "right",
+                "width": 190,
+                "icon": "material:fact_check",
+                "text": "Revisar e aplicar…",
+                "on_click": "btnRevisar_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnRecusar",
+                "align": "right",
+                "width": 130,
+                "style": "secondary",
+                "icon": "material:close",
+                "text": "Recusar",
+                "margins": [
+                  0,
+                  0,
+                  8,
+                  0
+                ],
+                "on_click": "btnRecusar_click"
+              },
+              {
+                "class": "Label",
+                "name": "lblPropostas",
+                "align": "client",
+                "style": "status",
+                "wrap": true,
+                "v_align": "center",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "class": "ListBox",
+            "name": "lstPropostas",
+            "align": "top",
+            "height": 200,
+            "item_height": 44,
+            "on_change": "lstPropostas_change"
+          },
+          {
+            "class": "Markdown",
+            "name": "mdProposta",
+            "align": "client",
+            "text": "",
+            "selectable": true,
+            "margins": [
+              0,
+              8,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

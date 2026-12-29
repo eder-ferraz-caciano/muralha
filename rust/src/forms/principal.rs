@@ -9,7 +9,7 @@ use crate::generated::FrmPrincipal;
 
 // #region Estado
 /// Título e descrição de cada seção, na ordem do trilho.
-pub const SECOES: [(&str, &str); 10] = [
+pub const SECOES: [(&str, &str); 11] = [
     ("Saúde", "O que está exposto à internet e o que só a rede de casa alcança"),
     ("Zonas", "Cada zona, quem está nela e o que libera (agora e permanente)"),
     ("Ações", "Abrir ou fechar portas e serviços, mover interfaces e origens, pânico e recarga"),
@@ -19,6 +19,7 @@ pub const SECOES: [(&str, &str); 10] = [
     ("USB", "Dispositivos USB: permitir uma vez, sempre ou bloquear (pelo USBGuard)"),
     ("SSH", "Acesso remoto ao terminal: estado real, quem alcança e ligar/desligar"),
     ("Vigia", "Repositórios e dependências suspeitos, o que roda sozinho, integridade e antivírus"),
+    ("Assistente", "Servidor MCP: um assistente de IA lê o Muralha e só propõe mudanças; você aprova aqui"),
     ("Proteção", "A nota geral do PC e o que melhorar, com ação de 1 clique e desfazer"),
 ];
 
@@ -62,6 +63,13 @@ impl FrmPrincipal {
     // Confere se chegou USB novo
     pub fn tmrUsb_timer(&mut self, ui: &mut Ui, _sender: crate::generated::Timer) {
         crate::generated::usb_usb::conferir(ui);
+        // Proposta nova do assistente: avisa uma vez, em qualquer seção
+        static VISTAS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
+        let agora = crate::generated::mcp_mcp::pendentes();
+        let antes = VISTAS.swap(agora, std::sync::atomic::Ordering::SeqCst);
+        if antes != usize::MAX && agora > antes {
+            crate::compartilhado::avisos::sucesso(ui, "Proposta do assistente", "Veja em \"Assistente\": nada é aplicado sem você.");
+        }
     }
 
     // Um segundo da volta automática do teclado/mouse

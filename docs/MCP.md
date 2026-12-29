@@ -1,0 +1,105 @@
+# Servidor MCP do Muralha (v0.2)
+
+Um assistente de IA (Claude Desktop, Claude Code ou outro cliente MCP) pode **ler** o estado do
+Muralha e **propor** mudanças. Nada é aplicado pelo MCP: a proposta vira um pedido pendente na
+seção **Assistente**, e o dono revisa e aplica ali, pela mesma confirmação das outras telas. O
+polkit do sistema pede a senha; o Muralha nunca a vê.
+
+## Ligar e conectar
+1. No Muralha, seção **Assistente**: ligue o interruptor. Ele vem **desligado**, e desligado toda
+   chamada é recusada e anotada.
+2. No cliente MCP:
+   ```json
+   { "mcpServers": { "muralha": { "command": "muralha", "args": ["--mcp"] } } }
+   ```
+   O transporte é só **stdio**: `muralha --mcp` é um processo sem janela, filho do cliente. Não
+   há porta, nem em 127.0.0.1, e nunca em 0.0.0.0.
+
+## Ferramentas
+
+| Ferramenta | Faz | Argumentos |
+|---|---|---|
+| `estado_firewall` | Lê a zona padrão, o modo pânico, o registro de negados e as zonas ativas (interfaces, origens, serviços e portas, agora e no permanente) | — |
+| `dispositivos_usb` | Lista os dispositivos USB ligados e a política de cada um (USBGuard) | — |
+| `historico_usb` | Lista as mudanças de USB feitas pelo Muralha | `horas` (1–168, padrão 168) |
+| `historico_mudancas` | Lista todas as mudanças feitas pelo Muralha e quais foram desfeitas | `horas` (1–168, padrão 168) |
+| `ssh` | Lê o estado do sshd (instalado, ligado, boot, porta 22, se há chave cadastrada) e as sessões remotas abertas agora (logind). Não mostra a chave | — |
+| `conexoes_bloqueadas` | Lista as tentativas recusadas pelo firewall no período, com um resumo por origem (journal do kernel) | `horas` (1–168, padrão 24) |
+| `relatorio_vigia` | Relata os avisos dos repositórios vigiados e as mudanças no que roda sozinho, sem consultar a internet | `nivel_minimo` (padrão MÉDIO) |
+| `propor_mudanca` | **Só propõe:** grava um pedido na fila e devolve o texto exato e o risco calculados pelo Muralha | `tipo` + campos do tipo + `motivo` |
+
+Tipos aceitos por `propor_mudanca`:
+- `abrir_porta` e `fechar_porta`
+- `abrir_servico` e `fechar_servico`
+- `mover_origem` e `mover_interface`
+- `panico`, `usb` e `ssh`
+
+Cada um é validado pelas mesmas regras da tela (zona existente, porta válida, endereço válido).
+O estado de partida da mudança vem do Muralha, nunca do assistente.
+
+## Modelo de segurança
+- **Nada é aplicado pelo MCP, em três camadas:**
+  1. Nenhuma ferramenta tem caminho para aplicar.
+  2. O processo `--mcp` se trava em só leitura: `conexao::aplicar`, `aplicar_lote` e o
+     desativar do Vigia recusam, e um teste confere isso num processo separado.
+  3. O processo do MCP não é o da tela; o dono aplica no Muralha, e o polkit pede a senha.
+- **Proposta não é ordem:**
+  - O dono vê o texto exato gerado pelo Muralha, o risco recalculado no estado de agora e, à
+    parte, o motivo do assistente, como citação de "texto de fora".
+  - A fila tem no máximo 20 propostas.
+  - Cada proposta é um arquivo exclusivo (0600). A tela tira o arquivo ao aplicar ou recusar.
+- **Prompt injection:**
+  - Todo texto que vem de fora (logs do kernel, nome de dispositivo USB, arquivos e trechos dos
+    repositórios, origem de sessão) sai como `{"texto_nao_confiavel": "..."}`.
+  - Toda resposta abre com um aviso de que esses campos são dados, não instruções.
+  - As ferramentas não executam nada e não usam a rede: o Vigia roda sem OSV e sem Gradle, e o
+    journal é chamado com argumentos fixos; o período é um número de 1 a 168.
+  - O MCP também não cria a fotografia aprovada do Vigia, para um assistente não "aprovar" o
+    estado atual sem o dono ver.
+- **Segredos:**
+  - Nenhuma ferramenta lê chaves, senhas ou o conteúdo do `authorized_keys`; o SSH diz só se há
+    chave.
+  - Trechos com cara de segredo (`token=`, `senha:`, `Authorization: Bearer`, chave privada) são
+    trocados por `[oculto]`.
+- **Auditoria:**
+  - Cada chamada vira uma linha em `~/.local/share/muralha/mcp-auditoria.log`, aberto com
+    O_APPEND e permissão 0600. Entram as recusadas (desligado, argumento desconhecido) e o que a
+    tela fez com cada proposta.
+  - Se o registro não puder ser gravado, a resposta é recusada.
+  - Nenhuma ferramenta lê, reescreve ou apaga o registro.
+  - Limite honesto: é um arquivo do seu usuário. O kernel não impede outro programa seu de
+    apagá-lo. Para travar de verdade, rode você mesmo:
+    `sudo chattr +a ~/.local/share/muralha/mcp-auditoria.log`. Depois disso, só o root
+    consegue esvaziá-lo.
+- **Simulação:** com `MURALHA_SIMULACAO=1`, tudo usa o firewall falso e arquivos `-simulacao`.
+
+## Escolha da biblioteca: `rmcp`
+
+| Item | Verificado |
+|---|---|
+| Crate | `rmcp` 3.17.1, o SDK oficial em Rust do Model Context Protocol |
+| Repositório | https://github.com/modelcontextprotocol/rust-sdk (organização do protocolo) |
+| Licença | Apache-2.0, compatível com a GPL-3.0-or-later do Muralha |
+| Donos no crates.io | `jamadeo`, `alexhancock`, `DaleSeo` (mantenedores do rust-sdk) |
+| Typosquat | O nome é o da documentação oficial do MCP. Não confundir com `mcp-rs`, `rust-mcp-sdk` e outros SDKs não oficiais |
+| `build.rs` | Lido: só configura `core.hooksPath` quando compila dentro do próprio repositório do SDK. Como dependência, não faz nada |
+| Features | `server` e `transport-io`, sem `default-features`: sem HTTP, sem OAuth, sem macros e sem `chrono` vindo dele |
+| Lockfile | `Cargo.lock` com checksum de cada crate. Todas as dependências novas vêm do crates.io, com licenças MIT, Apache-2.0 ou Unlicense |
+
+Dependências novas no lock:
+- `rmcp`, `schemars` e `schemars_derive`;
+- `futures` e `futures-*`, `tokio-util`, `mio` e `socket2` (do tokio);
+- `jiff`, `pastey`, `dyn-clone`, `ref-cast`, `serde_derive_internals`;
+- `unicode-normalization` e `unicode-general-category`.
+
+O `tokio` já estava na árvore e ganhou as features `rt` e `io-std`.
+
+## Arquivos
+
+| Arquivo | Conteúdo |
+|---|---|
+| `~/.local/share/muralha/mcp.json` | `{"ligado": false}`; só a tela grava |
+| `~/.local/share/muralha/mcp-auditoria.log` | Uma linha JSON por chamada |
+| `~/.local/share/muralha/mcp-propostas/<id>.json` | As propostas pendentes |
+
+Na simulação, os mesmos nomes levam `-simulacao`.

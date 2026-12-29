@@ -21,6 +21,7 @@ USB sempre com confirmação, risco explicado e desfazer.
 | **USB** | Dispositivos pelo USBGuard: permitir uma vez, sempre, ou bloquear; aviso de dispositivo novo e trava contra se trancar fora (bloquear o teclado em uso se desfaz sozinho em 60 s). |
 | **SSH** | Estado real do servidor, quem alcança, ligar/desligar (agora e no boot) e "só para a rede de casa". |
 | **Vigia** | Repositórios e dependências suspeitos (git hooks, fsmonitor, tarefas do VS Code, scripts de instalação do npm, lockfile com download de fora, typosquat, código ofuscado, fontes do Cargo/pip/Gradle, binários), o que passou a rodar sozinho (systemd, autostart, cron, `.bashrc`, chaves SSH, `ld.so.preload`…) com Aprovar/Investigar/Desativar e desfazer, integridade dos programas (`rpm -Va`) e ClamAV opcional. Só lê; nunca executa nada dos projetos. Consulta ao OSV opcional (manda só nome e versão). |
+| **Assistente (MCP)** | Servidor MCP opcional (desligado por padrão, só stdio): um assistente de IA lê firewall, USB, SSH, bloqueios e o Vigia e **só propõe** mudanças, que você revisa e aplica na tela. Cada chamada vai para um registro de auditoria; texto de logs e repositórios sai marcado como não confiável. Veja [docs/MCP.md](docs/MCP.md). |
 
 Toda mudança vira uma tela de confirmação com o texto exato e o risco. O nível de risco sai de
 **uma só avaliação** (antes → depois), a mesma da Saúde e da Proteção; ALTO ou CRÍTICO exige

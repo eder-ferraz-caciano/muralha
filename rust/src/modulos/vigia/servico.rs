@@ -275,6 +275,18 @@ pub fn automatica(cfg: &Config) -> Automatica {
     Automatica { diferencas, total: atual.len(), primeira, desativados }
 }
 
+// Só lê: compara com a fotografia aprovada, sem criar uma (None se ainda não houver aprovada).
+// É o que o MCP usa: um assistente nunca aprova o estado atual sem o dono ver.
+pub fn automatica_leitura(cfg: &Config) -> Option<Automatica> {
+    let amb = ambiente(cfg);
+    let base = if simulacao() { com_memoria(|m| m.base.clone()) } else { autoexec::ler_base() }?;
+    let desativados = if simulacao() { com_memoria(|m| m.desativados.clone()) } else { desativar::ler_lista() };
+    let atual = autoexec::fotografar(&amb.raizes);
+    let chaves: HashSet<&String> = desativados.iter().map(|d| &d.chave).collect();
+    let diferencas = autoexec::diferencas(&base, &atual).into_iter().filter(|d| !chaves.contains(&d.chave)).collect();
+    Some(Automatica { diferencas, total: atual.len(), primeira: false, desativados })
+}
+
 // Grava a fotografia aprovada (memória na simulação)
 fn guardar_base(f: &Foto) {
     if simulacao() {
@@ -298,6 +310,9 @@ pub fn aprovar(d: &Diferenca) -> Result<(), String> {
 
 // Desativa um item (falso na simulação) e guarda como desfazer
 pub fn desativar(d: &Diferenca) -> Result<(), String> {
+    if crate::compartilhado::conexao::e_somente_leitura() {
+        return Err("Este processo é só de leitura (servidor MCP).".into());
+    }
     if d.tipo == Tipo::Removido {
         return Err("Esse item já saiu do PC; aprove para atualizar a fotografia.".into());
     }
