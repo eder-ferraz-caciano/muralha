@@ -306,3 +306,27 @@ fn qa3_repetidas_ao_mesmo_tempo_e_motivos_das_invalidas() {
     assert!(ferramentas::chamar("relatorio_vigia", &json!({"nivel_minimo": "alto"})).is_ok());
     let _ = std::fs::remove_dir_all(p);
 }
+
+#[test]
+fn qa4_conteudo_trocado_segredo_no_motivo_e_faixa() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("qa4");
+    arquivos::definir_ligado(true).unwrap();
+    let a = json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8100", "motivo": "token=abc123 e senha: xyz"});
+    ferramentas::chamar("propor_mudanca", &a).unwrap();
+    let fila = arquivos::propostas();
+    assert!(!fila[0].motivo.contains("abc123") && !fila[0].motivo.contains("xyz"), "{}", fila[0].motivo);
+    assert!(!std::fs::read_to_string(arquivos::arquivo_auditoria()).unwrap().contains("abc123"));
+    // Troca o conteúdo por fora: vira INVÁLIDA (não esconde a legítima)
+    let f = arquivos::pasta_propostas().join(format!("{}.json", fila[0].id));
+    let trocado = std::fs::read_to_string(&f).unwrap().replace("8100", "4444");
+    std::fs::write(&f, trocado).unwrap();
+    assert!(arquivos::propostas()[0].erro.as_deref().unwrap_or("").contains("não confere"));
+    // A faixa 1025-65535/tcp da zona home já cobre a 1025
+    let r = ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "home", "porta": "1025", "motivo": "x"}));
+    assert!(r.unwrap_err().contains("faixa"));
+    for n in ["critico", " alto ", "medio"] {
+        assert!(ferramentas::chamar("relatorio_vigia", &json!({"nivel_minimo": n})).is_ok(), "{n}");
+    }
+    let _ = std::fs::remove_dir_all(p);
+}

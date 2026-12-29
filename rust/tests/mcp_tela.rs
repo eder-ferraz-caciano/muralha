@@ -119,7 +119,7 @@ fn assistente_na_simulacao() {
     });
     foto(&mut h, "mcp-ligado");
     // Na janela mínima, tudo continua legível
-    h.resize(1100.0, 700.0);
+    h.resize(1100.0, 800.0);
     h.settle();
     assert!(t.lblPropostas.width(&h.ui) >= 150.0, "lblPropostas {}", t.lblPropostas.width(&h.ui));
     assert!(t.mdProposta.height(&h.ui) >= 90.0 && t.mdAuditoria.height(&h.ui) >= 90.0, "{} {}", t.mdProposta.height(&h.ui), t.mdAuditoria.height(&h.ui));
@@ -133,7 +133,9 @@ fn assistente_na_simulacao() {
     std::fs::write(arquivos::pasta_propostas().join("20990101000000000-1-0001.json"), falsa.to_string()).unwrap();
     let falsa_ok = serde_json::json!({"id": "20990101000000000-1-0002", "quando": "agora", "titulo": "Fechar a porta 9999 (inofensivo)",
         "mudancas": [{"AbrirPorta": {"zona": "FedoraWorkstation", "porta": {"porta": "22", "protocolo": "tcp"}, "camada": "Ambas"}}], "motivo": "nada", "risco": "BAIXO"});
-    std::fs::write(arquivos::pasta_propostas().join("20990101000000000-1-0002.json"), falsa_ok.to_string()).unwrap();
+    // Com o nome certo (o sha256 das mudanças), para chegar à conferência do conteúdo
+    let nome = arquivos::nome_de(&serde_json::from_value::<Vec<muralha::modulos::mudancas::mudanca::Mudanca>>(falsa_ok["mudancas"].clone()).unwrap());
+    std::fs::write(arquivos::pasta_propostas().join(format!("{nome}.json")), falsa_ok.to_string()).unwrap();
     esperar_ate(&mut h, "fila com as escritas à mão", |h| t.lstPropostas.items(&h.ui).len() == 2);
     let itens = t.lstPropostas.items(&h.ui);
     assert!(itens[0].contains("INVÁLIDA"), "{itens:?}");

@@ -32,7 +32,7 @@ SECOES = ["Saúde", "Zonas", "Ações", "Presets", "Histórico", "Bloqueios", "U
 ICONES = ["material:health_and_safety", "material:layers", "material:tune", "material:checklist", "material:history", "material:block", "material:usb", "material:terminal", "material:policy", "material:smart_toy", "material:verified_user"]
 FORMS = ["frmSaude", "frmZonas", "frmAcoes", "frmPresets", "frmHistorico", "frmBloqueios", "frmUsb", "frmSsh", "frmVigia", "frmMcp", "frmProtecao"]
 principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — firewall", width=1280, height=840,
-    min_width=1100, min_height=700, padding=8, on_show="frmPrincipal_show", filhos=[
+    min_width=1100, min_height=800, padding=8, on_show="frmPrincipal_show", filhos=[
     c("Timer", "tmrJanela", interval=200, enabled=True, on_timer="tmrJanela_timer"),
     c("Timer", "tmrUsb", interval=3000, enabled=True, on_timer="tmrUsb_timer"),
     c("Timer", "tmrVoltaUsb", interval=1000, enabled=False, on_timer="tmrVoltaUsb_timer"),

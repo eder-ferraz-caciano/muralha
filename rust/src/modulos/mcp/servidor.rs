@@ -91,6 +91,7 @@ pub fn rodar() -> std::process::ExitCode {
         servico.waiting().await.map_err(|e| e.to_string())?;
         Ok(())
     });
+    crate::modulos::vigia::servico::limpar_exemplo_deste_processo();
     match r {
         Ok(()) => std::process::ExitCode::SUCCESS,
         Err(e) => {

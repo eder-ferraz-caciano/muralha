@@ -49,6 +49,13 @@ fn exemplo() -> &'static (PathBuf, Raizes) {
     })
 }
 
+// Apaga o cenário de exemplo deste processo (o --mcp chama ao sair)
+pub fn limpar_exemplo_deste_processo() {
+    if EXEMPLO.get().is_some() {
+        let _ = std::fs::remove_dir_all(demo::pasta_simulacao());
+    }
+}
+
 // Apaga cenários de exemplo de execuções que já terminaram
 fn limpar_exemplos_antigos() {
     let Ok(entradas) = std::fs::read_dir(std::env::temp_dir()) else { return };

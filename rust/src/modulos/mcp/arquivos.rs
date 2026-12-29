@@ -162,8 +162,7 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
     let agora = chrono::Local::now();
     // O nome é o resumo (sha256) das mudanças: a mesma mudança tem sempre o mesmo arquivo,
     // e a criação exclusiva recusa a repetida mesmo com várias chamadas ao mesmo tempo
-    let corpo = serde_json::to_string(&mudancas).map_err(|e| e.to_string())?;
-    let id: String = crate::modulos::vigia::projetos::sha256_hex(corpo.as_bytes()).chars().take(24).collect();
+    let id = nome_de(&mudancas);
     let p = Proposta {
         id: id.clone(),
         quando: agora.format("%d/%m/%Y %H:%M:%S").to_string(),
@@ -183,6 +182,12 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         .map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { "Essa mesma mudança já está na fila, esperando o dono.".to_string() } else { format!("Não deu para gravar a proposta: {e}") })?;
     f.write_all(texto.as_bytes()).map_err(|e| e.to_string())?;
     Ok(p)
+}
+
+// O nome do arquivo de uma proposta: o começo do sha256 das mudanças
+pub fn nome_de(mudancas: &[Mudanca]) -> String {
+    let corpo = serde_json::to_string(mudancas).unwrap_or_default();
+    crate::modulos::vigia::projetos::sha256_hex(corpo.as_bytes()).chars().take(24).collect()
 }
 
 // Um nome de proposta válido (o id é sempre o nome do arquivo, nunca o que está dentro)
@@ -224,6 +229,8 @@ pub fn propostas() -> Vec<Proposta> {
                     .and_then(|t| serde_json::from_str::<Proposta>(&t).map_err(|_| "O conteúdo não é uma proposta que o Muralha entenda (JSON quebrado ou tipo de mudança desconhecido).".to_string())),
             };
             Some(match lida {
+                // O nome do arquivo é o sha256 das mudanças: conteúdo trocado por fora não confere
+                Ok(p) if id != nome_de(&p.mudancas) => Proposta { id, quando, titulo: String::new(), mudancas: Vec::new(), motivo: String::new(), risco: String::new(), erro: Some("O conteúdo não confere com o nome do arquivo: foi trocado por fora do Muralha.".into()), ordem },
                 Ok(p) => Proposta { id, quando, motivo: cortar(&p.motivo, 500), erro: None, ordem, ..p },
                 Err(erro) => Proposta { id, quando, titulo: String::new(), mudancas: Vec::new(), motivo: String::new(), risco: String::new(), erro: Some(erro), ordem },
             })

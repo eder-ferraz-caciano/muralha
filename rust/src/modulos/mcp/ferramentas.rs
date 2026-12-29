@@ -80,7 +80,7 @@ fn esquema_proposta() -> Value {
 // Executa uma ferramenta: confere o interruptor, audita e devolve o JSON da resposta.
 // O erro é texto para o assistente (também auditado).
 pub fn chamar(nome: &str, argumentos: &Value) -> Result<Value, String> {
-    let args_texto = argumentos.to_string();
+    let args_texto = ocultar_segredos(&argumentos.to_string());
     if !arquivos::ligado() {
         let _ = arquivos::auditar(nome, &args_texto, "recusado: MCP desligado no Muralha");
         return Err("O MCP está desligado no Muralha. O dono liga em \"Assistente\".".into());
@@ -270,10 +270,10 @@ fn bloqueadas(horas: u32) -> Result<Value, String> {
 // O relatório do Vigia (sem internet; não cria fotografia aprovada)
 fn relatorio_vigia(a: &Value) -> Result<Value, String> {
     use crate::modulos::vigia::{config, modelo::Nivel, servico};
-    let minimo = match a.get("nivel_minimo").and_then(Value::as_str).unwrap_or("MÉDIO").to_uppercase().as_str() {
-        "CRÍTICO" => Nivel::Critico,
+    let minimo = match a.get("nivel_minimo").and_then(Value::as_str).unwrap_or("MÉDIO").trim().to_uppercase().replace('Í', "I").replace('É', "E").as_str() {
+        "CRITICO" => Nivel::Critico,
         "ALTO" => Nivel::Alto,
-        "MÉDIO" => Nivel::Medio,
+        "MEDIO" => Nivel::Medio,
         "BAIXO" => Nivel::Baixo,
         "INFO" => Nivel::Info,
         _ => return Err("\"nivel_minimo\" deve ser CRÍTICO, ALTO, MÉDIO, BAIXO ou INFO.".into()),
@@ -328,7 +328,7 @@ fn propor(a: &Value) -> Result<Value, String> {
     crate::modulos::mudancas::precondicao::lote_aplicavel(&estado, std::slice::from_ref(&m))?;
     let (nivel, riscos) = risco::risco_do_lote(&estado, std::slice::from_ref(&m));
     let titulo = m.descricao();
-    let p = arquivos::propor(&titulo, vec![m], &motivo, nivel.nome())?;
+    let p = arquivos::propor(&titulo, vec![m], &ocultar_segredos(&motivo), nivel.nome())?;
     Ok(json!({
         "proposta": p.id,
         "texto_exato": titulo,
@@ -400,6 +400,15 @@ fn ambas(c: Camada) -> Result<(), String> {
     if c == Camada::Ambas { Ok(()) } else { Err("Camada inválida.".into()) }
 }
 
+// A faixa "a-b" (ou a porta "a") cobre toda a porta/faixa pedida?
+fn cobre(faixa: &str, pedida: &str) -> bool {
+    let lim = |t: &str| -> Option<(u32, u32)> {
+        let (a, b) = t.split_once('-').unwrap_or((t, t));
+        Some((a.trim().parse().ok()?, b.trim().parse().ok()?))
+    };
+    matches!((lim(faixa), lim(pedida)), (Some((a, b)), Some((c, d))) if a <= c && d <= b)
+}
+
 // Um campo de texto obrigatório (um número também vale, como em "porta": 8080)
 fn texto(a: &Value, campo: &str) -> Result<String, String> {
     match a.get(campo) {
@@ -426,6 +435,12 @@ pub fn montar(e: &Estado, a: &Value) -> Result<Mudanca, String> {
                 Some(v) => v.as_str().filter(|p| ["tcp", "udp"].contains(p)).ok_or("\"protocolo\" deve ser tcp ou udp.")?,
             };
             let porta = validacao::ler_porta(&texto(a, "porta")?, protocolo)?;
+            if t == "abrir_porta"
+                && let Some(z) = e.zona(&zona)
+                && let Some(f) = z.runtime.portas.iter().find(|f| f.protocolo == porta.protocolo && cobre(&f.porta, &porta.porta))
+            {
+                return Err(format!("A porta {} já está aberta na zona {zona} pela faixa {}.", porta.texto(), f.texto()));
+            }
             if t == "abrir_porta" { Mudanca::AbrirPorta { zona, porta, camada } } else { Mudanca::FecharPorta { zona, porta, camada } }
         }
         t @ ("abrir_servico" | "fechar_servico") => {
