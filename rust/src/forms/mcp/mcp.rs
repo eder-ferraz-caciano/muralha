@@ -86,9 +86,17 @@ impl FrmMcp {
             *r = Some(p.id.clone());
         }
         // O texto vem das mudanças (nunca do título gravado no arquivo)
-        let estado = crate::compartilhado::conexao::ultimo().unwrap_or_default();
-        if let Err(e) = ferramentas::conferir(&estado, &p.mudancas) {
+        if let Err(e) = avaliar(&p) {
             avisos::erro(ui, "Proposta inválida", &format!("{e} Recuse esta proposta."));
+            mostrar_de_novo(ui);
+            return;
+        }
+        // A lista mostrava outra coisa (o arquivo mudou desde o último desenho)? Confira de novo
+        let i = self.lstPropostas.item_index(ui);
+        let visto = usize::try_from(i).ok().and_then(|i| self.lstPropostas.items(ui).get(i).cloned()).unwrap_or_default();
+        if visto != linha(&p) {
+            avisos::erro(ui, "A proposta mudou", "O arquivo dela foi trocado desde que a lista foi desenhada. Confira o texto de novo antes de revisar.");
+            mostrar_de_novo(ui);
             return;
         }
         confirmacao::pedir(ui, &format!("Proposta do assistente: {}", titulo(&p)), p.mudancas.clone(), None);
@@ -170,10 +178,31 @@ fn fila() -> Vec<Proposta> {
     if arquivos::ligado() { arquivos::propostas() } else { Vec::new() }
 }
 
+// A linha de uma proposta na lista
+fn linha(p: &Proposta) -> String {
+    match avaliar(p) {
+        Ok(r) => item(&format!("{} {} · {} · {}", marca(&r), r, p.quando, titulo(p))),
+        Err(_) => item(&format!("⚠ INVÁLIDA · {} · {}.json: recuse", p.quando, p.id)),
+    }
+}
+
+// Força o redesenho (a lista volta a refletir os arquivos)
+fn mostrar_de_novo(ui: &mut Ui) {
+    if let Ok(mut v) = VISTO.lock() {
+        *v = None;
+    }
+    mostrar(ui);
+}
+
 // O risco de agora e se a proposta confere
 fn avaliar(p: &Proposta) -> Result<String, String> {
+    if let Some(e) = &p.erro {
+        return Err(e.clone());
+    }
     let estado = crate::compartilhado::conexao::ultimo().unwrap_or_default();
     ferramentas::conferir(&estado, &p.mudancas)?;
+    // Já aplicada ou sem efeito agora (fechar o que já está fechado...)
+    crate::modulos::mudancas::precondicao::lote_aplicavel(&estado, &p.mudancas)?;
     let (nivel, _) = crate::modulos::mudancas::risco::risco_do_lote(&estado, &p.mudancas);
     Ok(nivel.nome().to_string())
 }
@@ -204,7 +233,7 @@ pub fn mostrar(ui: &mut Ui) {
     };
     let ligado = arquivos::ligado();
     let props = fila();
-    let chave = (props.iter().map(|p| p.id.clone()).collect::<Vec<_>>(), arquivos::tamanho_auditoria(), ligado);
+    let chave = (props.iter().map(|p| format!("{}:{}", p.id, p.ordem)).collect::<Vec<_>>(), arquivos::tamanho_auditoria(), ligado);
     let mudou = VISTO.lock().map(|mut v| {
         let m = v.as_ref() != Some(&chave);
         *v = Some(chave.clone());
@@ -235,13 +264,7 @@ pub fn mostrar(ui: &mut Ui) {
     );
     t.mdMcpComo.set_text(ui, como_conectar(simulacao));
     // Fila
-    let linhas: Vec<String> = props
-        .iter()
-        .map(|p| match avaliar(p) {
-            Ok(r) => item(&format!("{} {} · {} · {}", marca(&r), r, p.quando, titulo(p))),
-            Err(_) => item(&format!("⚠ INVÁLIDA · {} · não veio do Muralha ou não vale mais: recuse", arquivos::cortar(&p.quando, 20))),
-        })
-        .collect();
+    let linhas: Vec<String> = props.iter().map(linha).collect();
     let antes = t.lstPropostas.item_index(ui);
     t.lstPropostas.set_items(ui, &linhas);
     t.lstPropostas.set_item_index(ui, if antes >= 0 && (antes as usize) < linhas.len() { antes } else { -1 });

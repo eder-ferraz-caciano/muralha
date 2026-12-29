@@ -33,7 +33,7 @@
         "name": "pnlMcpTopo",
         "style": "card",
         "align": "top",
-        "height": 92,
+        "height": 84,
         "children": [
           {
             "class": "Switch",
@@ -58,7 +58,7 @@
         "class": "Panel",
         "name": "pnlMcpDireita",
         "align": "right",
-        "width": 520,
+        "width": 440,
         "margins": [
           12,
           12,
@@ -71,7 +71,7 @@
             "name": "pnlMcpComo",
             "style": "card",
             "align": "top",
-            "height": 250,
+            "height": 210,
             "children": [
               {
                 "class": "Label",
@@ -193,7 +193,7 @@
             "class": "ListBox",
             "name": "lstPropostas",
             "align": "top",
-            "height": 200,
+            "height": 140,
             "item_height": 44,
             "on_change": "lstPropostas_change"
           },

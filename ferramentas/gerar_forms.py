@@ -363,12 +363,12 @@ gravar("forms/vigia/vigia.json", vigia)
 mcp = form("frmMcp", "Assistente", [
     c("Timer", "tmrMcp", interval=2000, enabled=True, on_timer="tmrMcp_timer"),
     c("Banner", "bnrMcp", align="top", auto_size=True, margins=[0, 0, 0, 12]),
-    c("Panel", "pnlMcpTopo", style="card", align="top", height=92, filhos=[
+    c("Panel", "pnlMcpTopo", style="card", align="top", height=84, filhos=[
         c("Switch", "swtMcp", align="top", height=32, text="Permitir que um assistente de IA leia o Muralha e proponha mudanças (MCP)", on_change="swtMcp_change"),
         c("Label", "lblMcpEstado", align="client", style="status", wrap=True, v_align="center", text=""),
     ]),
-    c("Panel", "pnlMcpDireita", align="right", width=520, margins=[12, 12, 0, 0], filhos=[
-        cartao("pnlMcpComo", "Como conectar o assistente", [c("Markdown", "mdMcpComo", align="client", text="", selectable=True)], align="top", height=250),
+    c("Panel", "pnlMcpDireita", align="right", width=440, margins=[12, 12, 0, 0], filhos=[
+        cartao("pnlMcpComo", "Como conectar o assistente", [c("Markdown", "mdMcpComo", align="client", text="", selectable=True)], align="top", height=210),
         cartao("pnlMcpAuditoria", "Registro de auditoria (cada chamada; só acrescenta)", [c("Markdown", "mdAuditoria", align="client", text="", selectable=True)], align="client", margins=[0, 12, 0, 0]),
     ]),
     c("Panel", "pnlPropostas", style="card", align="client", margins=[0, 12, 0, 0], filhos=[
@@ -378,7 +378,7 @@ mcp = form("frmMcp", "Assistente", [
             c("Button", "btnRecusar", align="right", width=130, style="secondary", icon="material:close", text="Recusar", margins=[0, 0, 8, 0], on_click="btnRecusar_click"),
             c("Label", "lblPropostas", align="client", style="status", wrap=True, v_align="center", text=""),
         ]),
-        c("ListBox", "lstPropostas", align="top", height=200, item_height=44, on_change="lstPropostas_change"),
+        c("ListBox", "lstPropostas", align="top", height=140, item_height=44, on_change="lstPropostas_change"),
         c("Markdown", "mdProposta", align="client", text="", selectable=True, margins=[0, 8, 0, 0]),
     ]),
 ])

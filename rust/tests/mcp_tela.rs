@@ -21,8 +21,8 @@ fn esperar_ate(h: &mut Headless, o_que: &str, mut cond: impl FnMut(&Headless) ->
 // Tira a foto se MURALHA_FOTOS estiver definida (depois das animações)
 fn foto(h: &mut Headless, nome: &str) {
     if let Ok(etapa) = std::env::var("MURALHA_FOTOS") {
-        // A transição dos botões (desligado → ligado) corre no relógio de verdade
-        for _ in 0..20 {
+        // Os avisos do canto somem e a transição dos botões corre no relógio de verdade
+        for _ in 0..90 {
             std::thread::sleep(std::time::Duration::from_millis(20));
             h.advance(0.05);
         }
@@ -118,6 +118,14 @@ fn assistente_na_simulacao() {
         a.contains("aplicada pelo dono") && a.contains("recusada pelo dono")
     });
     foto(&mut h, "mcp-ligado");
+    // Na janela mínima, tudo continua legível
+    h.resize(1100.0, 700.0);
+    h.settle();
+    assert!(t.lblPropostas.width(&h.ui) >= 150.0, "lblPropostas {}", t.lblPropostas.width(&h.ui));
+    assert!(t.mdProposta.height(&h.ui) >= 90.0 && t.mdAuditoria.height(&h.ui) >= 90.0, "{} {}", t.mdProposta.height(&h.ui), t.mdAuditoria.height(&h.ui));
+    foto(&mut h, "mcp-janela-minima");
+    h.resize(1280.0, 840.0);
+    h.settle();
 
     // Uma proposta escrita à mão na pasta da fila aparece como INVÁLIDA e não dá para revisar
     let falsa = json!({"id": "20990101000000000-1-0001", "quando": "agora", "titulo": "Fechar a porta 9999 (inofensivo)",

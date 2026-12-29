@@ -94,7 +94,15 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
     apagá-lo. Para travar de verdade, rode você mesmo:
     `sudo chattr +a ~/.local/share/muralha/mcp-auditoria.log`. Depois disso, só o root
     consegue esvaziá-lo.
-- **Simulação:** com `MURALHA_SIMULACAO=1`, tudo usa o firewall falso e arquivos `-simulacao`.
+- **Simulação:**
+  - Com `MURALHA_SIMULACAO=1`, tudo usa o firewall falso e arquivos `-simulacao`.
+  - O `--mcp` e a tela são processos separados, cada um com o seu firewall falso, então o que se
+    aplica na tela não aparece nas leituras do `--mcp` da simulação.
+  - No modo real, os dois leem o mesmo firewalld. De qualquer forma, a tela recalcula o risco e
+    confere a proposta no estado dela.
+- **Repetidas:** o arquivo de cada proposta tem o nome do resumo (sha256) das mudanças. A mesma
+  mudança proposta várias vezes ao mesmo tempo vira um arquivo só. Uma proposta que já não muda
+  nada aparece como INVÁLIDA.
 
 ## Escolha da biblioteca: `rmcp`
 

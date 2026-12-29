@@ -137,6 +137,12 @@ pub struct Proposta {
     pub motivo: String,
     /// O nível de risco calculado pelo Muralha no momento da proposta.
     pub risco: String,
+    /// Por que o arquivo não pôde ser lido (só na leitura; nunca gravado).
+    #[serde(skip)]
+    pub erro: Option<String>,
+    /// Hora do arquivo, para a ordem da fila (só na leitura).
+    #[serde(skip)]
+    pub ordem: u128,
 }
 
 // Grava uma proposta nova (arquivo exclusivo); recusa se a fila estiver cheia
@@ -154,10 +160,10 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         return Err(format!("Já há {MAX_PROPOSTAS} propostas esperando o dono. Espere ele revisar."));
     }
     let agora = chrono::Local::now();
-    // Hora + processo + sequência: duas propostas no mesmo milissegundo não colidem
-    static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-    let id = format!("{}-{}-{seq:04}", agora.format("%Y%m%d%H%M%S%3f"), std::process::id());
+    // O nome é o resumo (sha256) das mudanças: a mesma mudança tem sempre o mesmo arquivo,
+    // e a criação exclusiva recusa a repetida mesmo com várias chamadas ao mesmo tempo
+    let corpo = serde_json::to_string(&mudancas).map_err(|e| e.to_string())?;
+    let id: String = crate::modulos::vigia::projetos::sha256_hex(corpo.as_bytes()).chars().take(24).collect();
     let p = Proposta {
         id: id.clone(),
         quando: agora.format("%d/%m/%Y %H:%M:%S").to_string(),
@@ -165,6 +171,8 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         mudancas,
         motivo: sem_controles(motivo),
         risco: risco.into(),
+        erro: None,
+        ordem: 0,
     };
     let texto = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;
     let mut f = std::fs::OpenOptions::new()
@@ -172,7 +180,7 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         .create_new(true)
         .mode(0o600)
         .open(pasta.join(format!("{id}.json")))
-        .map_err(|e| format!("Não deu para gravar a proposta: {e}"))?;
+        .map_err(|e| if e.kind() == std::io::ErrorKind::AlreadyExists { "Essa mesma mudança já está na fila, esperando o dono.".to_string() } else { format!("Não deu para gravar a proposta: {e}") })?;
     f.write_all(texto.as_bytes()).map_err(|e| e.to_string())?;
     Ok(p)
 }
@@ -197,28 +205,31 @@ pub fn propostas() -> Vec<Proposta> {
             if !id_valido(&id) {
                 return None;
             }
-            let lida = e
-                .file_type()
-                .ok()
-                .filter(|t| t.is_file())
-                .and_then(|_| e.metadata().ok())
-                .filter(|m| m.len() <= 64 * 1024)
-                .and_then(|_| std::fs::read_to_string(e.path()).ok())
-                .and_then(|t| serde_json::from_str::<Proposta>(&t).ok());
+            let meta = std::fs::symlink_metadata(e.path()).ok();
+            let ordem = meta.as_ref().and_then(|m| m.modified().ok()).and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_nanos()).unwrap_or(0);
             // Quando: a hora do arquivo, não o texto de dentro
-            let quando = e
-                .metadata()
-                .ok()
+            let quando = meta
+                .as_ref()
                 .and_then(|m| m.modified().ok())
                 .map(|t| chrono::DateTime::<chrono::Local>::from(t).format("%d/%m/%Y %H:%M:%S").to_string())
                 .unwrap_or_default();
+            let lida: Result<Proposta, String> = match &meta {
+                None => Err("O arquivo sumiu ou não pôde ser lido.".into()),
+                Some(m) if m.file_type().is_symlink() => Err("É um link simbólico, não um arquivo da fila.".into()),
+                Some(m) if m.is_dir() => Err("É uma pasta, não um arquivo da fila.".into()),
+                Some(m) if !m.is_file() => Err("Não é um arquivo comum.".into()),
+                Some(m) if m.len() > 64 * 1024 => Err("O arquivo é grande demais para uma proposta.".into()),
+                Some(_) => std::fs::read_to_string(e.path())
+                    .map_err(|_| "O arquivo não pôde ser lido como texto.".to_string())
+                    .and_then(|t| serde_json::from_str::<Proposta>(&t).map_err(|_| "O conteúdo não é uma proposta que o Muralha entenda (JSON quebrado ou tipo de mudança desconhecido).".to_string())),
+            };
             Some(match lida {
-                Some(p) => Proposta { id, quando, motivo: cortar(&p.motivo, 500), ..p },
-                None => Proposta { id, quando, titulo: String::new(), mudancas: Vec::new(), motivo: String::new(), risco: String::new() },
+                Ok(p) => Proposta { id, quando, motivo: cortar(&p.motivo, 500), erro: None, ordem, ..p },
+                Err(erro) => Proposta { id, quando, titulo: String::new(), mudancas: Vec::new(), motivo: String::new(), risco: String::new(), erro: Some(erro), ordem },
             })
         })
         .collect();
-    v.sort_by(|a, b| a.id.cmp(&b.id));
+    v.sort_by(|a, b| a.ordem.cmp(&b.ordem).then(a.id.cmp(&b.id)));
     v
 }
 
@@ -227,7 +238,12 @@ pub fn remover(id: &str) -> Result<(), String> {
     if !id_valido(id) {
         return Err("Proposta inválida.".into());
     }
-    match std::fs::remove_file(pasta_propostas().join(format!("{id}.json"))) {
+    let caminho = pasta_propostas().join(format!("{id}.json"));
+    // Uma pasta com nome de proposta (posta por fora) também sai, sem seguir links
+    if std::fs::symlink_metadata(&caminho).is_ok_and(|m| m.is_dir()) {
+        return std::fs::remove_dir_all(&caminho).map_err(|e| format!("Não deu para tirar da fila: {e}"));
+    }
+    match std::fs::remove_file(&caminho) {
         Ok(()) => Ok(()),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
         Err(e) => Err(format!("Não deu para tirar a proposta da fila: {e}")),

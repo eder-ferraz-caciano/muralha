@@ -280,3 +280,29 @@ fn qa2_proposta_que_nao_muda_nada_e_recusada() {
     assert!(arquivos::propostas().is_empty());
     let _ = std::fs::remove_dir_all(p);
 }
+
+#[test]
+fn qa3_repetidas_ao_mesmo_tempo_e_motivos_das_invalidas() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("qa3");
+    arquivos::definir_ligado(true).unwrap();
+    let ts: Vec<_> = (0..8)
+        .map(|_| std::thread::spawn(|| ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "9191", "protocolo": "udp", "motivo": "corrida"})).is_ok()))
+        .collect();
+    let ok = ts.into_iter().filter_map(|t| t.join().ok()).filter(|x| *x).count();
+    assert_eq!(ok, 1);
+    assert_eq!(arquivos::propostas().len(), 1);
+    // Cada inválida diz o seu motivo; uma pasta com nome de proposta sai da fila
+    let pasta = arquivos::pasta_propostas();
+    std::fs::write(pasta.join("quebrado.json"), "{").unwrap();
+    std::fs::create_dir(pasta.join("dir.json")).unwrap();
+    let fila = arquivos::propostas();
+    let erro = |id: &str| fila.iter().find(|x| x.id == id).and_then(|x| x.erro.clone()).unwrap_or_default();
+    assert!(erro("quebrado").contains("JSON"), "{}", erro("quebrado"));
+    assert!(erro("dir").contains("pasta"), "{}", erro("dir"));
+    arquivos::remover("dir").unwrap();
+    assert!(!pasta.join("dir.json").exists());
+    // nivel_minimo aceita minúsculas
+    assert!(ferramentas::chamar("relatorio_vigia", &json!({"nivel_minimo": "alto"})).is_ok());
+    let _ = std::fs::remove_dir_all(p);
+}

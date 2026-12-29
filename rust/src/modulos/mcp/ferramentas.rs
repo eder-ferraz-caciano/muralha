@@ -270,7 +270,7 @@ fn bloqueadas(horas: u32) -> Result<Value, String> {
 // O relatório do Vigia (sem internet; não cria fotografia aprovada)
 fn relatorio_vigia(a: &Value) -> Result<Value, String> {
     use crate::modulos::vigia::{config, modelo::Nivel, servico};
-    let minimo = match a.get("nivel_minimo").and_then(Value::as_str).unwrap_or("MÉDIO") {
+    let minimo = match a.get("nivel_minimo").and_then(Value::as_str).unwrap_or("MÉDIO").to_uppercase().as_str() {
         "CRÍTICO" => Nivel::Critico,
         "ALTO" => Nivel::Alto,
         "MÉDIO" => Nivel::Medio,
