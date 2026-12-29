@@ -44,13 +44,23 @@
         "on_error": "mcpQa_error"
       },
       {
-        "class": "NavigationRail",
-        "name": "navSecoes",
-        "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Assistente;Proteção",
-        "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:smart_toy;material:verified_user",
-        "style": "sidebar",
-        "fab_icon": "",
-        "on_change": "navSecoes_change"
+        "class": "ScrollBox",
+        "name": "scrSecoes",
+        "align": "left",
+        "width": 96,
+        "children": [
+          {
+            "class": "NavigationRail",
+            "name": "navSecoes",
+            "align": "top",
+            "height": 792,
+            "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Assistente;Proteção",
+            "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:smart_toy;material:verified_user",
+            "style": "sidebar",
+            "fab_icon": "",
+            "on_change": "navSecoes_change"
+          }
+        ]
       },
       {
         "class": "Panel",
@@ -146,7 +156,7 @@
             "class": "Button",
             "name": "btnUsbNovoBloquear",
             "align": "right",
-            "width": 110,
+            "width": 160,
             "style": "secondary",
             "text": "Bloquear",
             "margins": [

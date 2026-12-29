@@ -58,7 +58,7 @@
         "class": "Panel",
         "name": "pnlMcpDireita",
         "align": "right",
-        "width": 440,
+        "width": 420,
         "margins": [
           12,
           12,

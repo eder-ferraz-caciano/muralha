@@ -144,20 +144,29 @@ pub fn externo(texto: &str) -> Value {
 
 // Troca o valor de linhas com cara de segredo (token=, senha:, chave privada) por [oculto]
 pub fn ocultar_segredos(texto: &str) -> String {
+    // Invisíveis e largura total saem antes, para não esconder a palavra-chave
+    let texto: String = crate::modulos::mcp::arquivos::sem_controles(texto)
+        .chars()
+        .map(|c| if ('\u{FF01}'..='\u{FF5E}').contains(&c) { char::from_u32(c as u32 - 0xFEE0).unwrap_or(c) } else { c })
+        .collect();
     const CHAVES: [&str; 12] = ["token", "secret", "senha", "password", "passwd", "api_key", "apikey", "api-key", "authorization", "bearer", "_auth", "private_key"];
     texto
         .lines()
         .map(|l| {
             let baixo = l.to_lowercase();
-            if baixo.contains("-----begin") {
-                return "[chave privada oculta]".to_string();
+            if let Some(i) = baixo.find("-----begin") {
+                return format!("{}[chave privada oculta]", ocultar_segredos(&l[..i]));
             }
             match CHAVES.iter().filter_map(|c| baixo.find(c).map(|i| i + c.len())).min() {
                 Some(fim) => {
                     // Corta depois do separador que vem a seguir (= : ou espaço)
                     let resto = &l[fim.min(l.len())..];
-                    let corte = resto.find(['=', ':', ' ']).map(|i| fim + i + 1).unwrap_or(l.len());
-                    format!("{}[oculto]", &l[..corte.min(l.len())])
+                    // Oculta só o valor (até o próximo espaço), não o resto da linha
+                    let corte = resto.find(['=', ':', ' ']).map(|i| fim + i + 1).unwrap_or(l.len()).min(l.len());
+                    let depois = l[corte..].trim_start();
+                    let fim_valor = depois.find(char::is_whitespace).unwrap_or(depois.len());
+                    let seguinte = &depois[fim_valor..];
+                    format!("{}[oculto]{}", &l[..corte], if seguinte.is_empty() { String::new() } else { ocultar_segredos(seguinte) })
                 }
                 None => l.to_string(),
             }

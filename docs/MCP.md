@@ -62,7 +62,8 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
       proposta **INVÁLIDA**, que só pode ser recusada. Nada ocupa a fila sem aparecer;
     - o motivo é limpo e cortado em 500 caracteres também na leitura;
     - o nome do arquivo precisa ser o sha256 das mudanças: um conteúdo trocado por fora aparece
-      como INVÁLIDA, e a proposta legítima não some atrás dele;
+      como INVÁLIDA; se o assistente propuser de novo a mudança legítima, ela toma o lugar do
+      arquivo trocado (e o registro anota);
     - com o MCP desligado, a fila não é lida.
 - **Interruptor:**
   - Só a tela liga e desliga, e cada mudança vai para o registro.
@@ -86,7 +87,8 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
     texto de fora e do motivo.
   - Trechos com cara de segredo (`token=`, `senha:`, `Authorization: Bearer`, chave privada) são
     trocados por `[oculto]`. Isso vale para o texto de fora, o motivo das propostas e os
-    argumentos anotados no registro de auditoria.
+    argumentos anotados no registro de auditoria. Caracteres invisíveis e letras de largura
+    total saem antes da busca, e só o valor é trocado (o resto do texto continua).
 - **Auditoria:**
   - Cada chamada vira uma linha em `~/.local/share/muralha/mcp-auditoria.log`, aberto com
     O_APPEND e permissão 0600. Entram as recusadas (desligado, argumento desconhecido) e o que a

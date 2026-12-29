@@ -124,6 +124,9 @@ fn assistente_na_simulacao() {
     assert!(t.lblPropostas.width(&h.ui) >= 150.0, "lblPropostas {}", t.lblPropostas.width(&h.ui));
     assert!(t.mdProposta.height(&h.ui) >= 90.0 && t.mdAuditoria.height(&h.ui) >= 90.0, "{} {}", t.mdProposta.height(&h.ui), t.mdAuditoria.height(&h.ui));
     foto(&mut h, "mcp-janela-minima");
+    // O menu rola: a última seção (Proteção) é alcançável
+    let p = FrmPrincipal::components(&h.ui).expect("principal");
+    assert!(p.scrSecoes.height(&h.ui) < p.navSecoes.height(&h.ui));
     h.resize(1280.0, 840.0);
     h.settle();
 

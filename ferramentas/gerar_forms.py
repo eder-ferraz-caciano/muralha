@@ -39,7 +39,10 @@ principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — 
     c("McpServer", "mcpQa", active=False, server_name="muralha-qa", port=7371, expose_ui=True, token_env="MURALHA_QA_TOKEN",
       instructions="Servidor só para QA do Muralha: liga apenas na simulação (MURALHA_SIMULACAO=1) e com MURALHA_QA_TOKEN. Use as ferramentas de tela para navegar e testar.",
       on_error="mcpQa_error"),
-    c("NavigationRail", "navSecoes", items=";".join(SECOES), icons=";".join(ICONES), style="sidebar", fab_icon="", on_change="navSecoes_change"),
+    # O menu rola quando a janela é baixa demais para as 11 seções
+    c("ScrollBox", "scrSecoes", align="left", width=96, filhos=[
+        c("NavigationRail", "navSecoes", align="top", height=11 * 72, items=";".join(SECOES), icons=";".join(ICONES), style="sidebar", fab_icon="", on_change="navSecoes_change"),
+    ]),
     c("Panel", "pnlCabecalho", align="top", height=64, padding=[24, 12, 24, 8], filhos=[
         c("Button", "btnAtualizar", align="right", width=130, height=36, style="secondary", icon="material:refresh", text="Atualizar",
           hint="Ler o firewall de novo (F5)", margins=[8, 4, 0, 4], on_click="btnAtualizar_click"),
@@ -50,7 +53,7 @@ principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — 
         ]),
     ]),
     c("Panel", "pnlUsbNovo", style="card", align="top", height=64, visible=False, padding=[16, 10, 16, 10], margins=[16, 0, 16, 8], filhos=[
-        c("Button", "btnUsbNovoBloquear", align="right", width=110, style="secondary", text="Bloquear", margins=[8, 0, 0, 0], on_click="btnUsbNovoBloquear_click"),
+        c("Button", "btnUsbNovoBloquear", align="right", width=160, style="secondary", text="Bloquear", margins=[8, 0, 0, 0], on_click="btnUsbNovoBloquear_click"),
         c("Button", "btnUsbNovoSempre", align="right", width=130, style="secondary", text="Permitir sempre", margins=[8, 0, 0, 0], on_click="btnUsbNovoSempre_click"),
         c("Button", "btnUsbNovoUmaVez", align="right", width=150, text="Permitir uma vez", margins=[8, 0, 0, 0], on_click="btnUsbNovoUmaVez_click"),
         c("Label", "lblUsbNovo", align="client", wrap=True, v_align="center", text=""),
@@ -367,7 +370,7 @@ mcp = form("frmMcp", "Assistente", [
         c("Switch", "swtMcp", align="top", height=32, text="Permitir que um assistente de IA leia o Muralha e proponha mudanças (MCP)", on_change="swtMcp_change"),
         c("Label", "lblMcpEstado", align="client", style="status", wrap=True, v_align="center", text=""),
     ]),
-    c("Panel", "pnlMcpDireita", align="right", width=440, margins=[12, 12, 0, 0], filhos=[
+    c("Panel", "pnlMcpDireita", align="right", width=420, margins=[12, 12, 0, 0], filhos=[
         cartao("pnlMcpComo", "Como conectar o assistente", [c("Markdown", "mdMcpComo", align="client", text="", selectable=True)], align="top", height=210),
         cartao("pnlMcpAuditoria", "Registro de auditoria (cada chamada; só acrescenta)", [c("Markdown", "mdAuditoria", align="client", text="", selectable=True)], align="client", margins=[0, 12, 0, 0]),
     ]),

@@ -330,3 +330,26 @@ fn qa4_conteudo_trocado_segredo_no_motivo_e_faixa() {
     }
     let _ = std::fs::remove_dir_all(p);
 }
+
+#[test]
+fn qa5_legitima_substitui_invalida_e_segredo_invisivel() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("qa5");
+    arquivos::definir_ligado(true).unwrap();
+    let a = json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8101", "motivo": "to\u{200b}ken=abc123 depois ＴＯＫＥＮ=zz fim"});
+    ferramentas::chamar("propor_mudanca", &a).unwrap();
+    let fila = arquivos::propostas();
+    let m = &fila[0].motivo;
+    assert!(!m.contains("abc123") && !m.contains("zz") && m.contains("fim"), "{m}");
+    assert!(!std::fs::read_to_string(arquivos::arquivo_auditoria()).unwrap().contains("abc123"));
+    let f = arquivos::pasta_propostas().join(format!("{}.json", fila[0].id));
+    std::fs::write(&f, std::fs::read_to_string(&f).unwrap().replace("8101", "4444")).unwrap();
+    ferramentas::chamar("propor_mudanca", &a).unwrap();
+    let fila = arquivos::propostas();
+    assert_eq!(fila.len(), 1);
+    assert!(fila[0].erro.is_none());
+    // Fechar porta dentro de faixa explica a faixa
+    let r = ferramentas::chamar("propor_mudanca", &json!({"tipo": "fechar_porta", "zona": "home", "porta": "2000", "motivo": "x"}));
+    assert!(r.unwrap_err().contains("faixa"));
+    let _ = std::fs::remove_dir_all(p);
+}

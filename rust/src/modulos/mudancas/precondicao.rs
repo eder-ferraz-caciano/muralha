@@ -55,6 +55,12 @@ pub fn aplicavel(estado: &Estado, m: &Mudanca) -> Result<(), String> {
                     ));
                 }
                 if !abrir && !tem {
+                    if let Some(f) = c.portas.iter().find(|f| f.protocolo == porta.protocolo && f.porta.split_once('-').is_some_and(|(a, b)| {
+                        let n = porta.porta.parse::<u32>().unwrap_or(0);
+                        a.parse::<u32>().is_ok_and(|a| a <= n) && b.parse::<u32>().is_ok_and(|b| n <= b)
+                    })) {
+                        return Err(format!("A porta {} está aberta na zona {zona} pela faixa {}; feche ou divida a faixa.", porta.texto(), f.texto()));
+                    }
                     return Err(format!(
                         "A porta {} já não está aberta na zona {zona} ({nome}).",
                         porta.texto()
