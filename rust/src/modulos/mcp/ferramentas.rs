@@ -169,6 +169,23 @@ pub fn ocultar_segredos(texto: &str) -> String {
     texto
         .lines()
         .map(|l| {
+            // Authorization e Cookie: do valor até o fim da linha (vários parâmetros ou pares)
+            let baixo = l.to_lowercase();
+            if let Some((i, k)) = ["authorization", "cookie"].iter().filter_map(|k| baixo.find(k).map(|i| (i, k.len()))).min() {
+                let mut fim = i + k;
+                let resto = &l[fim..];
+                fim += resto.len() - resto.trim_start_matches(|c: char| c == ':' || c == '=' || c.is_whitespace()).len();
+                let depois = &l[fim..];
+                let palavra = depois.split(|c: char| c.is_whitespace()).next().unwrap_or("");
+                if ["basic", "digest", "negotiate", "ntlm", "token", "bearer"].contains(&palavra.to_lowercase().as_str()) {
+                    fim += palavra.len();
+                    fim += l[fim..].len() - l[fim..].trim_start().len();
+                }
+                if fim < l.len() {
+                    let antes = ocultar_segredos(&l[..i]);
+                    return format!("{antes}{}[oculto]", &l[i..fim]);
+                }
+            }
             let mut saida = Vec::new();
             let mut esconder_proxima = false;
             for p in l.split(' ') {

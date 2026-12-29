@@ -359,11 +359,14 @@ fn qa6_segredos_por_palavra_e_fila_cheia() {
     let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
     let o = ferramentas::ocultar_segredos;
     for (e, fica, some) in [
-        ("Authorization: Bearer abc.def.ghi resto", "resto", "abc.def"),
+        ("Authorization: Bearer abc.def.ghi resto", "Bearer [oculto]", "abc.def"),
         ("TOKEN = abc fim", "fim", "abc"),
-        ("Authorization: Basic dXNlcjpw g", " g", "dXNlcjpw"),
+        ("Authorization: Basic dXNlcjpw g", "Basic [oculto]", "dXNlcjpw"),
+        ("Authorization:Basic dXNlcjpw", "Basic [oculto]", "dXNlcjpw"),
+        ("Authorization: Digest username=\"u\", response=\"abc123\"", "Digest", "abc123"),
+        ("Cookie: a=1; b=zz2", "Cookie", "zz2"),
         ("use ghp_0123456789abcdef ok", "ok", "ghp_0123"),
-        ("cookie: sid=zzzz9 fim", "fim", "zzzz9"),
+        ("cookie: sid=zzzz9 fim", "cookie", "zzzz9"),
         ("to\u{2060}ken=abc1 x\u{00AD}y", "x", "abc1"),
         ("inicio -----BEGIN KEY-----\nAAA\n-----END KEY----- depois", "depois", "AAA"),
     ] {
