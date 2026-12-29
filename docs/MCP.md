@@ -89,7 +89,9 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
     trocados por `[oculto]`. Isso vale para o texto de fora, o motivo das propostas e os
     argumentos anotados no registro de auditoria. Caracteres invisíveis e letras de largura
     total saem antes da busca. A busca é por palavra: a chave fica e o valor seguinte vira
-    `[oculto]` (inclusive `Authorization: Bearer X` e `TOKEN = X`); de uma chave privada some só
+    `[oculto]` (inclusive `Authorization: Bearer X`, `Authorization: Basic X`, `TOKEN = X` e `cookie:`);
+    tokens com prefixo conhecido (`ghp_`, `github_pat_`, `glpat-`, `xoxb-`, `sk-`, `AKIA`) somem
+    mesmo sem rótulo; de uma chave privada some só
     o bloco BEGIN…END. Nos argumentos do registro, cada texto do JSON é tratado à parte, e a
     linha continua sendo JSON válido.
 - **Auditoria:**

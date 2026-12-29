@@ -361,6 +361,9 @@ fn qa6_segredos_por_palavra_e_fila_cheia() {
     for (e, fica, some) in [
         ("Authorization: Bearer abc.def.ghi resto", "resto", "abc.def"),
         ("TOKEN = abc fim", "fim", "abc"),
+        ("Authorization: Basic dXNlcjpw g", " g", "dXNlcjpw"),
+        ("use ghp_0123456789abcdef ok", "ok", "ghp_0123"),
+        ("cookie: sid=zzzz9 fim", "fim", "zzzz9"),
         ("to\u{2060}ken=abc1 x\u{00AD}y", "x", "abc1"),
         ("inicio -----BEGIN KEY-----\nAAA\n-----END KEY----- depois", "depois", "AAA"),
     ] {

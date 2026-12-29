@@ -160,7 +160,7 @@ pub fn ocultar_segredos(texto: &str) -> String {
             .unwrap_or(texto.len());
         texto = format!("{}[chave privada oculta]{}", &texto[..i], &texto[fim..]);
     }
-    const CHAVES: [&str; 12] = ["token", "secret", "senha", "password", "passwd", "api_key", "apikey", "api-key", "authorization", "bearer", "_auth", "private_key"];
+    const CHAVES: [&str; 14] = ["token", "secret", "senha", "password", "passwd", "api_key", "apikey", "api-key", "authorization", "bearer", "_auth", "private_key", "cookie", "sid="];
     let tem_chave = |p: &str| {
         let b = p.to_lowercase();
         CHAVES.iter().any(|c| b.contains(c))
@@ -175,6 +175,18 @@ pub fn ocultar_segredos(texto: &str) -> String {
                 let so_sep = !p.is_empty() && p.chars().all(|c| matches!(c, '=' | ':'));
                 if p.is_empty() || so_sep {
                     saida.push(p.to_string());
+                    continue;
+                }
+                // Esquema de autenticação (Basic, Digest...): fica, e o valor seguinte some
+                if esconder_proxima && ["basic", "digest", "negotiate", "ntlm", "token", "bearer"].contains(&p.to_lowercase().trim_end_matches([':', '='])) {
+                    saida.push(p.to_string());
+                    continue;
+                }
+                // Tokens com prefixo conhecido, mesmo sem rótulo
+                let pl = p.trim_matches(|c: char| !c.is_alphanumeric());
+                if ["ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "glpat-", "xoxb-", "xoxp-", "sk-", "AKIA"].iter().any(|x| pl.starts_with(x) && pl.len() >= x.len() + 8) {
+                    saida.push("[oculto]".into());
+                    esconder_proxima = false;
                     continue;
                 }
                 if esconder_proxima && !(tem_chave(p) && p.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-' | ':' | '='))) {
