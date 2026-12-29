@@ -63,6 +63,7 @@ impl FrmPrincipal {
     // Confere se chegou USB novo
     pub fn tmrUsb_timer(&mut self, ui: &mut Ui, _sender: crate::generated::Timer) {
         crate::generated::usb_usb::conferir(ui);
+        crate::generated::mcp_mcp::conferir_interruptor(ui);
         // Proposta nova do assistente: avisa uma vez, em qualquer seção
         static VISTAS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
         let agora = crate::generated::mcp_mcp::pendentes();

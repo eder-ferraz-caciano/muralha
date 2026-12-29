@@ -46,8 +46,23 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
 - **Proposta não é ordem:**
   - O dono vê o texto exato gerado pelo Muralha, o risco recalculado no estado de agora e, à
     parte, o motivo do assistente, como citação de "texto de fora".
-  - A fila tem no máximo 20 propostas.
-  - Cada proposta é um arquivo exclusivo (0600). A tela tira o arquivo ao aplicar ou recusar.
+  - A fila tem no máximo 20 propostas, sem repetidas. Os campos são estritos: campo de outro
+    tipo, protocolo fora de tcp/udp e motivo acima de 500 caracteres são recusados.
+  - Cada proposta é um arquivo exclusivo (0600), numa pasta 0700. A tela tira o arquivo ao
+    aplicar ou recusar.
+  - **A tela não confia no arquivo da fila**, porque um programa do mesmo usuário pode escrever
+    nele:
+    - o título e o risco mostrados são sempre gerados de novo a partir das mudanças;
+    - a proposta é conferida de novo: uma mudança só, de um tipo que o MCP propõe e com valores
+      válidos no estado de agora;
+    - a que não confere aparece como **INVÁLIDA** e só pode ser recusada;
+    - com o MCP desligado, a fila não é lida.
+- **Interruptor:**
+  - Só a tela liga e desliga, e cada mudança vai para o registro.
+  - Com o Muralha aberto, uma mudança no arquivo feita por outro programa é desfeita em até 3 s,
+    com aviso e registro.
+  - Limite honesto: com o Muralha fechado, um programa do seu usuário pode mudar o arquivo.
+    Quando a tela abre, ela mostra o valor real.
 - **Prompt injection:**
   - Todo texto que vem de fora (logs do kernel, nome de dispositivo USB, arquivos e trechos dos
     repositórios, origem de sessão) sai como `{"texto_nao_confiavel": "..."}`.
@@ -59,6 +74,8 @@ O estado de partida da mudança vem do Muralha, nunca do assistente.
 - **Segredos:**
   - Nenhuma ferramenta lê chaves, senhas ou o conteúdo do `authorized_keys`; o SSH diz só se há
     chave.
+  - Marcas de direção do Unicode (U+202E e parecidas) e caracteres de controle são tirados do
+    texto de fora e do motivo.
   - Trechos com cara de segredo (`token=`, `senha:`, `Authorization: Bearer`, chave privada) são
     trocados por `[oculto]`.
 - **Auditoria:**

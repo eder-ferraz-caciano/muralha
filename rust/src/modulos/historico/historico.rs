@@ -51,6 +51,9 @@ fn pasta() -> PathBuf {
     if let Some(p) = PASTA.lock().ok().and_then(|p| p.clone()) {
         return p;
     }
+    if let Some(p) = std::env::var_os("MURALHA_DADOS").map(PathBuf::from).filter(|p| p.is_absolute()) {
+        return p;
+    }
     let base = std::env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())

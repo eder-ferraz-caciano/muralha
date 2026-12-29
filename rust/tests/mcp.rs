@@ -14,7 +14,6 @@ fn preparar(nome: &str) -> std::path::PathBuf {
     let _ = std::fs::remove_dir_all(&p);
     std::fs::create_dir_all(&p).unwrap();
     unsafe { std::env::set_var("MURALHA_DADOS", &p) };
-    muralha::modulos::historico::historico::usar_pasta(p.clone());
     conexao::usar_simulacao();
     p
 }
@@ -115,8 +114,8 @@ fn proposta_vai_para_a_fila_e_nao_aplica() {
     }
     assert_eq!(arquivos::propostas().len(), 1);
     // A fila tem limite
-    for _ in 0..30 {
-        let _ = ferramentas::chamar("propor_mudanca", &json!({"tipo": "panico", "ligar": true, "motivo": "inundar"}));
+    for i in 0..30 {
+        let _ = ferramentas::chamar("propor_mudanca", &json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": (9000 + i).to_string(), "motivo": "inundar"}));
     }
     assert_eq!(arquivos::propostas().len(), arquivos::MAX_PROPOSTAS);
     // Remover pede um id limpo
@@ -164,5 +163,69 @@ fn vigia_pelo_mcp_marca_trechos() {
     }
     assert!(v["dados"]["execucao_automatica"]["fotografia_aprovada"].as_bool().unwrap());
     assert!(ferramentas::chamar("relatorio_vigia", &json!({"nivel_minimo": "TUDO"})).is_err());
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn qa1_entradas_estritas_e_duplicadas() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("qa1");
+    arquivos::definir_ligado(true).unwrap();
+    let base = json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8081", "motivo": "x"});
+    for ruim in [
+        json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8081", "protocolo": "sctp", "motivo": "x"}),
+        json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8081", "ligar": true, "motivo": "x"}),
+        json!({"tipo": "abrir_porta", "zona": "FedoraWorkstation", "porta": "8081", "motivo": "a".repeat(501)}),
+    ] {
+        assert!(ferramentas::chamar("propor_mudanca", &ruim).is_err(), "{ruim}");
+    }
+    ferramentas::chamar("propor_mudanca", &base).unwrap();
+    assert!(ferramentas::chamar("propor_mudanca", &base).unwrap_err().contains("já está na fila"));
+    // Marcas de direção somem do motivo e do texto de fora
+    ferramentas::chamar("propor_mudanca", &json!({"tipo": "panico", "ligar": true, "motivo": "abc\u{202E}def"})).unwrap();
+    assert!(arquivos::propostas().iter().all(|x| !x.motivo.contains('\u{202E}')));
+    assert!(!ferramentas::externo("a\u{202E}b").to_string().contains('\u{202E}'));
+    // A pasta da fila é só do dono
+    use std::os::unix::fs::PermissionsExt;
+    assert_eq!(std::fs::metadata(arquivos::pasta_propostas()).unwrap().permissions().mode() & 0o777, 0o700);
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn qa1_proposta_escrita_a_mao_nao_confere() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("forjada");
+    let e = conexao::ler().unwrap();
+    use muralha::modulos::firewall::modelo::{Camada, Porta};
+    use muralha::modulos::mudancas::mudanca::Mudanca;
+    let ok = vec![Mudanca::AbrirPorta { zona: "FedoraWorkstation".into(), porta: Porta::nova("22", "tcp"), camada: Camada::Ambas }];
+    assert!(ferramentas::conferir(&e, &ok).is_ok());
+    for ruim in [
+        vec![Mudanca::AbrirPorta { zona: "nao-existe".into(), porta: Porta::nova("22", "tcp"), camada: Camada::Ambas }],
+        vec![Mudanca::AbrirPorta { zona: "FedoraWorkstation".into(), porta: Porta::nova("22; rm", "tcp"), camada: Camada::Ambas }],
+        vec![Mudanca::Recarregar],
+        vec![Mudanca::LogNegados { de: "off".into(), para: "all".into() }],
+        vec![ok[0].clone(), ok[0].clone()],
+        vec![],
+    ] {
+        assert!(ferramentas::conferir(&e, &ruim).is_err(), "{ruim:?}");
+    }
+    let _ = std::fs::remove_dir_all(p);
+}
+
+#[test]
+fn qa1_historico_marca_nome_usb_e_respeita_dados() {
+    let _g = VEZ.lock().unwrap_or_else(|e| e.into_inner());
+    let p = preparar("hist");
+    arquivos::definir_ligado(true).unwrap();
+    let e = conexao::ler().unwrap();
+    let d = &e.usb.dispositivos[0];
+    let m = muralha::modulos::mudancas::mudanca::Mudanca::Usb { id: d.id, nome: d.nome.clone(), de: d.politica, para: muralha::modulos::usb::modelo::Politica::Bloquear, permanente: false };
+    conexao::aplicar("Bloquear USB", &[m], None).unwrap();
+    // O histórico foi para a pasta de dados do teste
+    assert!(muralha::modulos::historico::historico::arquivo().starts_with(&p));
+    let v = ferramentas::chamar("historico_usb", &json!({})).unwrap();
+    let r = &v["dados"]["registros"][0];
+    assert!(r["titulo"]["texto_nao_confiavel"].is_string() && r["mudancas"][0]["texto_nao_confiavel"].is_string(), "{r}");
     let _ = std::fs::remove_dir_all(p);
 }

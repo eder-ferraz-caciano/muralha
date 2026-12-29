@@ -119,6 +119,38 @@ fn assistente_na_simulacao() {
     });
     foto(&mut h, "mcp-ligado");
 
+    // Uma proposta escrita à mão na pasta da fila aparece como INVÁLIDA e não dá para revisar
+    let falsa = json!({"id": "20990101000000000-1-0001", "quando": "agora", "titulo": "Fechar a porta 9999 (inofensivo)",
+        "mudancas": [{"Recarregar": null}], "motivo": "nada", "risco": "BAIXO"});
+    std::fs::write(arquivos::pasta_propostas().join("20990101000000000-1-0001.json"), falsa.to_string()).unwrap();
+    let falsa_ok = serde_json::json!({"id": "20990101000000000-1-0002", "quando": "agora", "titulo": "Fechar a porta 9999 (inofensivo)",
+        "mudancas": [{"AbrirPorta": {"zona": "FedoraWorkstation", "porta": {"porta": "22", "protocolo": "tcp"}, "camada": "Ambas"}}], "motivo": "nada", "risco": "BAIXO"});
+    std::fs::write(arquivos::pasta_propostas().join("20990101000000000-1-0002.json"), falsa_ok.to_string()).unwrap();
+    esperar_ate(&mut h, "fila com as escritas à mão", |h| t.lstPropostas.items(&h.ui).len() == 2);
+    let itens = t.lstPropostas.items(&h.ui);
+    assert!(itens[0].contains("INVÁLIDA"), "{itens:?}");
+    // A outra mostra o texto e o risco de verdade, não os gravados no arquivo
+    assert!(itens[1].contains("Abrir a porta 22") && itens[1].contains("ALTO") && !itens[1].contains("9999"), "{itens:?}");
+    t.lstPropostas.set_item_index(&mut h.ui, 0);
+    h.settle();
+    assert!(!t.btnRevisar.enabled(&h.ui) && t.btnRecusar.enabled(&h.ui));
+    for _ in 0..2 {
+        t.lstPropostas.set_item_index(&mut h.ui, 0);
+        h.settle();
+        h.ui.click(t.btnRecusar.id());
+        h.settle();
+    }
+    esperar_ate(&mut h, "fila vazia de novo", |_| arquivos::propostas().is_empty());
+
+    // Outro programa liga/desliga o interruptor por fora: a tela desfaz
+    arquivos::definir_ligado(false).unwrap();
+    esperar_ate(&mut h, "desfazer a mudança externa", |_| arquivos::ligado());
+    esperar_ate(&mut h, "registro da mudança externa", |h| t.mdAuditoria.text(&h.ui).contains("por fora"));
+
+    // Leituras do assistente aparecem no registro sem mexer na fila
+    ferramentas::chamar("ssh", &json!({})).unwrap();
+    esperar_ate(&mut h, "registro com ssh", |h| t.mdAuditoria.text(&h.ui).contains("`ssh`"));
+
     // Desliga de novo: o assistente volta a ser recusado
     t.swtMcp.set_checked(&mut h.ui, false);
     h.settle();

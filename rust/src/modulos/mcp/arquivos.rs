@@ -72,13 +72,29 @@ pub fn auditar(ferramenta: &str, argumentos: &str, resultado: &str) -> Result<()
     };
     let mut linha = serde_json::to_string(&entrada).map_err(|e| e.to_string())?;
     linha.push('\n');
+    // Não segue link simbólico e corrige a permissão de um arquivo que já existia
     let mut f = std::fs::OpenOptions::new()
         .append(true)
         .create(true)
         .mode(0o600)
+        .custom_flags(libc_nofollow())
         .open(&caminho)
         .map_err(|e| format!("Não deu para abrir o registro de auditoria: {e}"))?;
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = f.set_permissions(std::fs::Permissions::from_mode(0o600));
+    }
     f.write_all(linha.as_bytes()).map_err(|e| format!("Não deu para gravar no registro de auditoria: {e}"))
+}
+
+// O_NOFOLLOW (Linux): abrir um link simbólico falha
+fn libc_nofollow() -> i32 {
+    0o400000
+}
+
+// Tamanho do registro (a tela redesenha quando cresce)
+pub fn tamanho_auditoria() -> u64 {
+    std::fs::metadata(arquivo_auditoria()).map(|m| m.len()).unwrap_or(0)
 }
 
 // As últimas linhas do registro (para a tela; a mais nova primeiro)
@@ -91,9 +107,17 @@ pub fn ultimas(n: usize) -> Vec<Entrada> {
 }
 
 // Corta num limite de caracteres, sem quebra de linha
-fn cortar(texto: &str, max: usize) -> String {
-    let t: String = texto.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+pub fn cortar(texto: &str, max: usize) -> String {
+    let t: String = sem_controles(texto);
     if t.chars().count() > max { format!("{}…", t.chars().take(max).collect::<String>()) } else { t }
+}
+// Tira controles e marcas de direção (U+202E etc.), que fariam um texto parecer outro
+pub fn sem_controles(texto: &str) -> String {
+    texto
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .filter(|c| !matches!(*c as u32, 0x200B..=0x200F | 0x202A..=0x202E | 0x2066..=0x2069 | 0xFEFF))
+        .collect()
 }
 // #endregion
 
@@ -119,6 +143,13 @@ pub struct Proposta {
 pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -> Result<Proposta, String> {
     let pasta = pasta_propostas();
     std::fs::create_dir_all(&pasta).map_err(|e| format!("Não deu para criar a fila: {e}"))?;
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = std::fs::set_permissions(&pasta, std::fs::Permissions::from_mode(0o700));
+    }
+    if propostas().iter().any(|p| p.mudancas == mudancas) {
+        return Err("Essa mesma mudança já está na fila, esperando o dono.".into());
+    }
     if propostas().len() >= MAX_PROPOSTAS {
         return Err(format!("Já há {MAX_PROPOSTAS} propostas esperando o dono. Espere ele revisar."));
     }
@@ -132,7 +163,7 @@ pub fn propor(titulo: &str, mudancas: Vec<Mudanca>, motivo: &str, risco: &str) -
         quando: agora.format("%d/%m/%Y %H:%M:%S").to_string(),
         titulo: titulo.into(),
         mudancas,
-        motivo: cortar(motivo, 500),
+        motivo: sem_controles(motivo),
         risco: risco.into(),
     };
     let texto = serde_json::to_string_pretty(&p).map_err(|e| e.to_string())?;

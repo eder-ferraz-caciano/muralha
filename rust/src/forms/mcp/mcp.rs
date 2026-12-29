@@ -1,4 +1,4 @@
-//! Tela "Assistente (MCP)": o interruptor do servidor MCP (desligado por padrão), como
+//! Tela "Assistente": o interruptor do servidor MCP (desligado por padrão), como
 //! conectar, a fila de propostas do assistente (revisar pela confirmação comum ou recusar)
 //! e o registro de auditoria de cada chamada.
 
@@ -10,6 +10,7 @@ use crate::compartilhado::texto::{item, md, plural};
 use crate::compartilhado::{avisos, confirmacao};
 use crate::generated::FrmMcp;
 use crate::modulos::mcp::arquivos::{self, Proposta};
+use crate::modulos::mcp::ferramentas;
 
 // #region Estado
 /// A tela não guarda estado no form: a fila e o registro vêm dos arquivos.
@@ -19,7 +20,9 @@ pub struct Data {}
 /// A proposta que está na caixa de confirmação (sai da fila quando for aplicada).
 static EM_REVISAO: Mutex<Option<String>> = Mutex::new(None);
 /// O que a tela mostrou por último (redesenha só quando muda).
-static VISTO: Mutex<Option<(Vec<String>, usize)>> = Mutex::new(None);
+static VISTO: Mutex<Option<(Vec<String>, u64, bool)>> = Mutex::new(None);
+/// O valor do interruptor que a tela conhece (o arquivo mudado por fora é desfeito).
+static CONHECIDO: Mutex<Option<bool>> = Mutex::new(None);
 
 // Os handlers têm o nome do componente (`btnSalvar_click`).
 #[allow(non_snake_case)]
@@ -43,7 +46,14 @@ impl FrmMcp {
         if value == arquivos::ligado() {
             return;
         }
-        match arquivos::definir_ligado(value) {
+        let gravado = arquivos::definir_ligado(value);
+        if gravado.is_ok() {
+            if let Ok(mut c) = CONHECIDO.lock() {
+                *c = Some(value);
+            }
+            let _ = arquivos::auditar("(tela) interruptor", "", if value { "ligado pelo dono" } else { "desligado pelo dono" });
+        }
+        match gravado {
             Ok(()) if value => avisos::sucesso(ui, "Assistente liberado", "Ele pode ler o Muralha e propor mudanças; nada é aplicado sem você."),
             Ok(()) => avisos::sucesso(ui, "Assistente desligado", "As próximas chamadas serão recusadas (e anotadas no registro)."),
             Err(e) => {
@@ -75,7 +85,13 @@ impl FrmMcp {
         if let Ok(mut r) = EM_REVISAO.lock() {
             *r = Some(p.id.clone());
         }
-        confirmacao::pedir(ui, &format!("Proposta do assistente: {}", p.titulo), p.mudancas.clone(), None);
+        // O texto vem das mudanças (nunca do título gravado no arquivo)
+        let estado = crate::compartilhado::conexao::ultimo().unwrap_or_default();
+        if let Err(e) = ferramentas::conferir(&estado, &p.mudancas) {
+            avisos::erro(ui, "Proposta inválida", &format!("{e} Recuse esta proposta."));
+            return;
+        }
+        confirmacao::pedir(ui, &format!("Proposta do assistente: {}", titulo(&p)), p.mudancas.clone(), None);
     }
 
     // Tira a proposta da fila sem aplicar
@@ -118,9 +134,45 @@ pub fn depois_de_cancelar() {
     }
 }
 
-// Quantas propostas esperam (para o aviso no cabeçalho)
+// Quantas propostas esperam (para o aviso no canto); desligado, a fila não é lida
 pub fn pendentes() -> usize {
-    arquivos::propostas().len()
+    if arquivos::ligado() { arquivos::propostas().len() } else { 0 }
+}
+
+// O interruptor foi mudado por fora da tela (outro programa gravou o arquivo)? Desfaz e avisa
+pub fn conferir_interruptor(ui: &mut Ui) {
+    let agora = arquivos::ligado();
+    let conhecido = {
+        let Ok(mut c) = CONHECIDO.lock() else { return };
+        *c.get_or_insert(agora)
+    };
+    if agora != conhecido {
+        let _ = arquivos::definir_ligado(conhecido);
+        let _ = arquivos::auditar("(tela) interruptor", "", "mudado por fora do Muralha; desfeito");
+        avisos::erro(ui, "Interruptor do assistente mudado por fora", "Outro programa tentou mudar o interruptor do MCP. O Muralha desfez; só a tela liga ou desliga.");
+        if let Some(t) = FrmMcp::components(ui) {
+            t.swtMcp.set_checked(ui, conhecido);
+        }
+        mostrar(ui);
+    }
+}
+
+// O título de uma proposta: sempre o texto que o Muralha gera das mudanças
+fn titulo(p: &Proposta) -> String {
+    p.mudancas.iter().map(|m| m.descricao()).collect::<Vec<_>>().join("; ")
+}
+
+// A fila que a tela mostra (desligado: vazia)
+fn fila() -> Vec<Proposta> {
+    if arquivos::ligado() { arquivos::propostas() } else { Vec::new() }
+}
+
+// O risco de agora e se a proposta confere
+fn avaliar(p: &Proposta) -> Result<String, String> {
+    let estado = crate::compartilhado::conexao::ultimo().unwrap_or_default();
+    ferramentas::conferir(&estado, &p.mudancas)?;
+    let (nivel, _) = crate::modulos::mudancas::risco::risco_do_lote(&estado, &p.mudancas);
+    Ok(nivel.nome().to_string())
 }
 // #endregion
 
@@ -129,7 +181,7 @@ pub fn pendentes() -> usize {
 fn escolhida(ui: &Ui) -> Option<Proposta> {
     let t = FrmMcp::components(ui)?;
     let i = usize::try_from(t.lstPropostas.item_index(ui)).ok()?;
-    arquivos::propostas().into_iter().nth(i)
+    fila().into_iter().nth(i)
 }
 
 // Marca de risco
@@ -148,9 +200,8 @@ pub fn mostrar(ui: &mut Ui) {
         return;
     };
     let ligado = arquivos::ligado();
-    let props = arquivos::propostas();
-    let auditoria = arquivos::ultimas(40);
-    let chave = (props.iter().map(|p| p.id.clone()).collect::<Vec<_>>(), auditoria.len() + usize::from(ligado) * 1000);
+    let props = fila();
+    let chave = (props.iter().map(|p| p.id.clone()).collect::<Vec<_>>(), arquivos::tamanho_auditoria(), ligado);
     let mudou = VISTO.lock().map(|mut v| {
         let m = v.as_ref() != Some(&chave);
         *v = Some(chave.clone());
@@ -159,6 +210,7 @@ pub fn mostrar(ui: &mut Ui) {
     if !mudou {
         return;
     }
+    let auditoria = arquivos::ultimas(40);
     let simulacao = crate::compartilhado::conexao::simulacao_ativa();
     // Banner e estado
     if ligado {
@@ -180,13 +232,19 @@ pub fn mostrar(ui: &mut Ui) {
     );
     t.mdMcpComo.set_text(ui, como_conectar(simulacao));
     // Fila
-    let linhas: Vec<String> = props.iter().map(|p| item(&format!("{} {} · {} · {}", marca(&p.risco), p.risco, p.quando, p.titulo))).collect();
+    let linhas: Vec<String> = props
+        .iter()
+        .map(|p| match avaliar(p) {
+            Ok(r) => item(&format!("{} {} · {} · {}", marca(&r), r, p.quando, titulo(p))),
+            Err(_) => item(&format!("⚠ INVÁLIDA · {} · não veio do Muralha ou não vale mais: recuse", arquivos::cortar(&p.quando, 20))),
+        })
+        .collect();
     let antes = t.lstPropostas.item_index(ui);
     t.lstPropostas.set_items(ui, &linhas);
     t.lstPropostas.set_item_index(ui, if antes >= 0 && (antes as usize) < linhas.len() { antes } else { -1 });
     t.lblPropostas.set_text(
         ui,
-        if props.is_empty() { "Nenhuma proposta esperando.".to_string() } else { format!("{} esperando você.", plural(props.len(), "proposta", "propostas")) },
+        if !ligado { "Desligado: a fila não é lida.".to_string() } else if props.is_empty() { "Nenhuma proposta esperando.".to_string() } else { format!("{} esperando você.", plural(props.len(), "proposta", "propostas")) },
     );
     // Registro
     t.mdAuditoria.set_text(ui, texto_auditoria(&auditoria));
@@ -199,13 +257,20 @@ fn mostrar_proposta(ui: &mut Ui) {
         return;
     };
     let p = escolhida(ui);
-    t.btnRevisar.set_enabled(ui, p.is_some());
+    let valida = p.as_ref().map(avaliar);
+    t.btnRevisar.set_enabled(ui, matches!(valida, Some(Ok(_))));
     t.btnRecusar.set_enabled(ui, p.is_some());
     let texto = match p {
-        None if arquivos::propostas().is_empty() => "Quando o assistente propuser uma mudança, ela aparece aqui. **Nada é aplicado sem você**: \"Revisar e aplicar…\" abre a mesma confirmação das outras telas, com o texto exato e o risco, e o sistema pede a sua senha.".to_string(),
+        Some(p) if matches!(valida, Some(Err(_))) => format!(
+            "### ⚠ Proposta inválida\n\n{}\n\nEla não pode ser aplicada. Pode ter sido escrita por fora do Muralha na pasta da fila, ou o estado mudou. **Recuse.**\n\nArquivo: `{}.json`",
+            md(&valida.and_then(|v| v.err()).unwrap_or_default()),
+            p.id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect::<String>()
+        ),
+        None if fila().is_empty() => "Quando o assistente propuser uma mudança, ela aparece aqui. **Nada é aplicado sem você**: \"Revisar e aplicar…\" abre a mesma confirmação das outras telas, com o texto exato e o risco, e o sistema pede a sua senha.".to_string(),
         None => "Escolha uma proposta da lista.".to_string(),
         Some(p) => {
-            let mut s = format!("### {}\n\n**Risco calculado pelo Muralha:** {} {}  \n**Quando:** {}\n\n", md(&p.titulo), marca(&p.risco), p.risco, p.quando);
+            let r = valida.and_then(|v| v.ok()).unwrap_or_default();
+            let mut s = format!("### {}\n\n**Risco calculado pelo Muralha agora:** {} {}  \n**Quando:** {}\n\n", md(&titulo(&p)), marca(&r), r, md(&p.quando));
             s += "**O que muda (texto do Muralha):**\n\n";
             for m in &p.mudancas {
                 s += &format!("- {}\n", md(&m.descricao()));

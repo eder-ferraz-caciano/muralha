@@ -47,7 +47,7 @@ pub fn definicoes() -> Vec<Definicao> {
         Definicao { nome: "relatorio_vigia", so_leitura: true, esquema: json!({"type": "object", "properties": {"nivel_minimo": {"type": "string", "enum": ["CRÍTICO", "ALTO", "MÉDIO", "BAIXO", "INFO"], "default": "MÉDIO"}}, "additionalProperties": false}),
             descricao: "Relatório do Vigia: avisos dos repositórios vigiados (scripts, dependências suspeitas, hooks) e o que mudou no que roda sozinho desde a fotografia aprovada. Sem consultas na internet." },
         Definicao { nome: "propor_mudanca", so_leitura: false, esquema: esquema_proposta(),
-            descricao: "PROPÕE uma mudança (não aplica). Cria um pedido pendente na seção \"Assistente (MCP)\" do Muralha; o dono revisa o texto exato e o risco e aplica ali, com a senha do sistema. Devolve o texto e o risco calculados pelo Muralha." },
+            descricao: "PROPÕE uma mudança (não aplica). Cria um pedido pendente na seção \"Assistente\" do Muralha; o dono revisa o texto exato e o risco e aplica ali, com a senha do sistema. Devolve o texto e o risco calculados pelo Muralha." },
     ]
 }
 
@@ -83,7 +83,7 @@ pub fn chamar(nome: &str, argumentos: &Value) -> Result<Value, String> {
     let args_texto = argumentos.to_string();
     if !arquivos::ligado() {
         let _ = arquivos::auditar(nome, &args_texto, "recusado: MCP desligado no Muralha");
-        return Err("O MCP está desligado no Muralha. O dono liga em \"Assistente (MCP)\".".into());
+        return Err("O MCP está desligado no Muralha. O dono liga em \"Assistente\".".into());
     }
     // Sem o registro de auditoria, não responde
     let resultado = executar(nome, argumentos);
@@ -139,7 +139,7 @@ fn ler_estado() -> Result<Estado, String> {
 // #region Leitura
 // Texto de fora (log, kernel, repositório): marcado e sem segredos
 pub fn externo(texto: &str) -> Value {
-    json!({"texto_nao_confiavel": ocultar_segredos(&cortar(texto, 600))})
+    json!({"texto_nao_confiavel": ocultar_segredos(&arquivos::sem_controles(&cortar(texto, 600)))})
 }
 
 // Troca o valor de linhas com cara de segredo (token=, senha:, chave privada) por [oculto]
@@ -222,8 +222,9 @@ fn historico(horas: u32, so_usb: bool) -> Result<Value, String> {
         .filter(|r| chrono::NaiveDateTime::parse_from_str(&r.quando, "%d/%m/%Y %H:%M:%S").is_ok_and(|q| q >= limite))
         .filter(|r| !so_usb || r.mudancas.iter().any(|m| matches!(m, Mudanca::Usb { .. })))
         .map(|r| json!({
-            "id": r.id, "quando": r.quando, "titulo": r.titulo, "desfeito": r.desfeito, "desfaz": r.desfaz, "onde": r.origem,
-            "mudancas": r.mudancas.iter().filter(|m| !so_usb || matches!(m, Mudanca::Usb { .. })).map(|m| m.descricao()).collect::<Vec<_>>(),
+            // Título e descrições podem levar o nome de um aparelho USB (texto de fora)
+            "id": r.id, "quando": r.quando, "titulo": externo(&r.titulo), "desfeito": r.desfeito, "desfaz": r.desfaz, "onde": r.origem,
+            "mudancas": r.mudancas.iter().filter(|m| !so_usb || matches!(m, Mudanca::Usb { .. })).map(|m| externo(&m.descricao())).collect::<Vec<_>>(),
         }))
         .collect();
     Ok(json!({"periodo_horas": horas, "registros": itens}))
@@ -317,6 +318,10 @@ fn propor(a: &Value) -> Result<Value, String> {
     if motivo.is_empty() {
         return Err("Escreva o motivo da proposta (o dono lê).".into());
     }
+    if motivo.chars().count() > 500 {
+        return Err("O motivo passa de 500 caracteres.".into());
+    }
+    campos_do_tipo(a)?;
     let estado = ler_estado()?;
     let m = montar(&estado, a)?;
     let (nivel, riscos) = risco::risco_do_lote(&estado, std::slice::from_ref(&m));
@@ -327,8 +332,70 @@ fn propor(a: &Value) -> Result<Value, String> {
         "texto_exato": titulo,
         "risco": nivel.nome(),
         "riscos": riscos.iter().map(|r| r.texto.clone()).collect::<Vec<_>>(),
-        "situacao": "Pendente: nada foi aplicado. O dono revisa e decide na seção \"Assistente (MCP)\" do Muralha.",
+        "situacao": "Pendente: nada foi aplicado. O dono revisa e decide na seção \"Assistente\" do Muralha.",
     }))
+}
+
+// Só os campos do tipo pedido (um campo a mais é recusado, não ignorado)
+fn campos_do_tipo(a: &Value) -> Result<(), String> {
+    let aceitos: &[&str] = match a.get("tipo").and_then(Value::as_str).unwrap_or("") {
+        "abrir_porta" | "fechar_porta" => &["zona", "porta", "protocolo"],
+        "abrir_servico" | "fechar_servico" => &["zona", "servico"],
+        "mover_origem" => &["origem", "zona"],
+        "mover_interface" => &["interface", "zona"],
+        "panico" => &["ligar"],
+        "ssh" => &["ligar", "no_boot"],
+        "usb" => &["dispositivo", "politica", "permanente"],
+        _ => &[],
+    };
+    if let Some(o) = a.as_object()
+        && let Some(k) = o.keys().find(|k| !["tipo", "motivo"].contains(&k.as_str()) && !aceitos.contains(&k.as_str()))
+    {
+        return Err(format!("O campo \"{}\" não vale para esse tipo.", cortar(k, 40)));
+    }
+    Ok(())
+}
+
+// A proposta da fila confere? Uma mudança só, de um tipo que o MCP propõe, com valores
+// válidos no estado de agora (uma proposta escrita à mão na pasta não passa daqui)
+pub fn conferir(e: &Estado, mudancas: &[Mudanca]) -> Result<(), String> {
+    let [m] = mudancas else {
+        return Err("Uma proposta tem exatamente uma mudança.".into());
+    };
+    let zona = |z: &str| validacao::ler_zona(e, z).map(|_| ());
+    match m {
+        Mudanca::AbrirPorta { zona: z, porta, camada } | Mudanca::FecharPorta { zona: z, porta, camada } => {
+            zona(z)?;
+            if !["tcp", "udp"].contains(&porta.protocolo.as_str()) {
+                return Err("Protocolo inválido.".into());
+            }
+            validacao::ler_porta(&porta.porta, &porta.protocolo)?;
+            ambas(*camada)
+        }
+        Mudanca::AbrirServico { zona: z, servico, camada } | Mudanca::FecharServico { zona: z, servico, camada } => {
+            zona(z)?;
+            validacao::ler_servico(e, servico)?;
+            ambas(*camada)
+        }
+        Mudanca::MoverSource { source, para, camada, .. } => {
+            validacao::ler_source(source)?;
+            zona(para)?;
+            ambas(*camada)
+        }
+        Mudanca::MoverInterface { interface, para, camada, .. } => {
+            validacao::ler_interface(interface)?;
+            zona(para)?;
+            ambas(*camada)
+        }
+        Mudanca::Panico { .. } | Mudanca::SshDefinir { .. } => Ok(()),
+        Mudanca::Usb { id, .. } => e.usb.dispositivo(*id).map(|_| ()).ok_or_else(|| format!("Não há dispositivo USB com id {id}.")),
+        _ => Err("Esse tipo de mudança não pode vir do assistente.".into()),
+    }
+}
+
+// O MCP só monta mudanças "agora e permanente"
+fn ambas(c: Camada) -> Result<(), String> {
+    if c == Camada::Ambas { Ok(()) } else { Err("Camada inválida.".into()) }
 }
 
 // Um campo de texto obrigatório
@@ -347,7 +414,10 @@ pub fn montar(e: &Estado, a: &Value) -> Result<Mudanca, String> {
     Ok(match texto(a, "tipo")? {
         t @ ("abrir_porta" | "fechar_porta") => {
             let zona = validacao::ler_zona(e, texto(a, "zona")?)?;
-            let protocolo = a.get("protocolo").and_then(Value::as_str).unwrap_or("tcp");
+            let protocolo = match a.get("protocolo") {
+                None => "tcp",
+                Some(v) => v.as_str().filter(|p| ["tcp", "udp"].contains(p)).ok_or("\"protocolo\" deve ser tcp ou udp.")?,
+            };
             let porta = validacao::ler_porta(texto(a, "porta")?, protocolo)?;
             if t == "abrir_porta" { Mudanca::AbrirPorta { zona, porta, camada } } else { Mudanca::FecharPorta { zona, porta, camada } }
         }
