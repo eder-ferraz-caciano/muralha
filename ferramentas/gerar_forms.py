@@ -41,7 +41,7 @@ principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — 
       on_error="mcpQa_error"),
     # O menu rola quando a janela é baixa demais para as 11 seções
     c("ScrollBox", "scrSecoes", align="left", width=96, filhos=[
-        c("NavigationRail", "navSecoes", align="top", height=11 * 72, items=";".join(SECOES), icons=";".join(ICONES), style="sidebar", fab_icon="", on_change="navSecoes_change"),
+        c("NavigationRail", "navSecoes", align="top", height=11 * 68, items=";".join(SECOES), icons=";".join(ICONES), style="sidebar", fab_icon="", on_change="navSecoes_change"),
     ]),
     c("Panel", "pnlCabecalho", align="top", height=64, padding=[24, 12, 24, 8], filhos=[
         c("Button", "btnAtualizar", align="right", width=130, height=36, style="secondary", icon="material:refresh", text="Atualizar",

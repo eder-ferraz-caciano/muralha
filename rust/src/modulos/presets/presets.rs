@@ -109,7 +109,11 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
             }
             let porta = ler_porta(porta.trim().trim_end_matches("/tcp").trim_end_matches("/TCP"), "tcp")?;
             let z = estado.zona(&zona).ok_or("zona sumiu")?;
-            let coberta = z.runtime.portas.iter().any(|p| cobre(p, &porta));
+            // Quem já libera a porta: ela mesma, uma faixa ou um serviço da zona (como em Ações)
+            let por_faixa = z.runtime.portas.iter().find(|p| cobre(p, &porta)).map(|p| if *p == porta { "por ela mesma".to_string() } else { format!("pela faixa {}", p.texto()) });
+            let por_servico = z.runtime.servicos.iter().find(|s| portas_do_servico(s).iter().any(|p| cobre(p, &porta))).map(|s| format!("pelo serviço {s}"));
+            let quem = por_faixa.or(por_servico);
+            let coberta = quem.is_some();
             let fecha_internet = zonas_da_internet(estado)
                 .iter()
                 .any(|zi| {
@@ -118,8 +122,9 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
                 });
             if coberta && !fecha_internet {
                 return Err(format!(
-                    "A porta {} já está liberada para a rede de casa (zona {zona}), por ela mesma ou por uma faixa que a contém.",
-                    porta.texto()
+                    "A porta {} já está liberada para a rede de casa (zona {zona}) {}.",
+                    porta.texto(),
+                    quem.unwrap_or_default()
                 ));
             }
             // A mesma porta aberta para a internet é fechada lá (porta solta ou serviço que a usa)

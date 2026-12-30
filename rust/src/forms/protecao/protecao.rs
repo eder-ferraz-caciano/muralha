@@ -178,7 +178,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             talvez(p.secure_boot, "ligado", "desligado"),
             talvez(p.disco_cripto, "criptografado", "SEM criptografia"),
             talvez(p.bloqueio_tela, "ligado", "desligado"),
-            if estado.ssh.ativo { "▲ ligado" } else { "✓ desligado" },
+            if estado.ssh.ativo { "● ligado (MÉDIO: veja \"O que melhorar\")" } else { "✓ desligado" },
             if estado.usb.disponivel { "✓ controlado pelo USBGuard" } else { "– sem controle (USBGuard não instalado)" },
         ),
     );
@@ -198,7 +198,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             } else if crate::modulos::protecao::nota::internet_alcanca(estado, e.porta, &e.protocolo) {
                 "▲ a INTERNET alcança"
             } else {
-                "– aceita da rede (o firewall decide quem chega)"
+                "aceita da rede (o firewall decide quem chega)"
             }
         );
     }
@@ -220,11 +220,13 @@ fn mostrar_item(ui: &mut Ui, itens: &[Item]) {
                 Some((rotulo, _)) => {
                     t.btnFazerItem.set_enabled(ui, true);
                     t.btnFazerItem.set_text(ui, rotulo.as_str());
+                    t.btnFazerItem.set_hint(ui, "Abre a confirmação com o texto exato e o risco");
                     t.lblItemDica.set_text(ui, "Abre a confirmação com o texto exato e o risco; tem desfazer no Histórico.");
                 }
                 None => {
                     t.btnFazerItem.set_enabled(ui, false);
                     t.btnFazerItem.set_text(ui, "Fazer agora");
+                    t.btnFazerItem.set_hint(ui, "Este ponto não tem ação automática: siga a explicação ao lado");
                     t.lblItemDica.set_text(ui, "Este ponto não tem ação automática segura: siga a explicação acima.");
                 }
             }

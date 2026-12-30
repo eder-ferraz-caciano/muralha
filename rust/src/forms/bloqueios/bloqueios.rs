@@ -61,6 +61,15 @@ fn estado_registro() -> String {
     }
 }
 
+// Nome de interface do Linux: até 15 caracteres, letras, números e . _ - @; o resto não é mostrado
+fn interface_valida(nome: &str) -> String {
+    if nome.chars().count() <= 15 && nome.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '@')) {
+        nome.to_string()
+    } else {
+        "(nome inválido)".to_string()
+    }
+}
+
 // A data no mesmo formato do resto do app (dd/mm/aaaa hh:mm:ss)
 fn data_curta(iso: &str) -> String {
     chrono::NaiveDateTime::parse_from_str(iso.get(..19).unwrap_or(iso), "%Y-%m-%d %H:%M:%S")
@@ -109,7 +118,7 @@ pub fn mostrar_tentativas(ui: &mut Ui, lista: &[Tentativa]) {
             md(&x.porta),
             md(&x.protocolo),
             md(&x.zona),
-            md(&x.interface),
+            md(&interface_valida(&x.interface)),
             md(&x.acao)
         );
     }

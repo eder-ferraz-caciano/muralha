@@ -71,7 +71,9 @@ fn limpar_exemplos_antigos() {
 
 // Pasta existente (ou o erro em linguagem simples)
 pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
+    // Sem barra no fim (evita "//arquivo" nos caminhos mostrados)
     let t = texto.trim();
+    let t = if t.len() > 1 { t.trim_end_matches('/') } else { t };
     if t.is_empty() {
         return Err("Escreva a pasta.".into());
     }
@@ -428,9 +430,15 @@ pub fn clamav(pasta: &str) -> Result<Vec<Aviso>, String> {
         return Err("Escreva a pasta a examinar.".into());
     }
     let p = conferir_pasta(pasta)?;
+    // O antivírus aceita /tmp ou ~/Downloads, mas não a raiz nem a pessoal inteira (levaria horas)
+    let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
+    let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
+    if canon == std::path::Path::new("/") || casa.is_some_and(|c| c.starts_with(&canon)) {
+        return Err(format!("\"{}\" é grande demais para o antivírus: escolha uma pasta, como ~/Downloads.", p.display()));
+    }
     if simulacao() {
         std::thread::sleep(std::time::Duration::from_millis(600));
-        return Ok(clamav::interpretar(&format!("{}/fatura.pdf.exe: Win.Trojan.Exemplo-0 FOUND\n", p.display())));
+        return Ok(clamav::interpretar(&format!("{}: Win.Trojan.Exemplo-0 FOUND\n", p.join("fatura.pdf.exe").display())));
     }
     let Some(bin) = clamav::instalado() else {
         return Err(format!("O ClamAV não está instalado. Para instalar, rode no terminal:\n{}", clamav::COMO_INSTALAR));

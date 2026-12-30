@@ -53,7 +53,7 @@
             "class": "NavigationRail",
             "name": "navSecoes",
             "align": "top",
-            "height": 792,
+            "height": 748,
             "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Assistente;Proteção",
             "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:smart_toy;material:verified_user",
             "style": "sidebar",
