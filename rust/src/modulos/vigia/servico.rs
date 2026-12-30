@@ -106,7 +106,7 @@ pub fn grande_demais(p: &std::path::Path) -> Option<String> {
     let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
     let escrito: PathBuf = p.components().collect();
     (canon.components().count() <= 2 || escrito.components().count() <= 2 || do_sistema(&canon) || do_sistema(&escrito) || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
-        format!("\"{}\" é grande demais: escolha a pasta de projetos (por exemplo ~/Documentos/GitHub), não a pasta pessoal ou o disco inteiro.", p.display())
+        format!("\"{}\" não serve aqui: é a raiz, uma pasta do sistema ou contém a pasta pessoal. Escolha a pasta dos seus projetos (por exemplo ~/Documentos/GitHub).", p.display())
     })
 }
 

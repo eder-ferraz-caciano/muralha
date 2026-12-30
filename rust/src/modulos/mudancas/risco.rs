@@ -236,7 +236,11 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
         ),
         Mudanca::FecharServico { servico, .. } => r(
             Nivel::Baixo,
-            format!("Fecha a entrada. Quem usava {servico} de outro aparelho para falar com este PC deixa de conseguir."),
+            if servico.ends_with("-client") {
+                format!("Fecha a entrada das respostas de {servico}: este PC pode deixar de ver o que os outros aparelhos da rede compartilham.")
+            } else {
+                format!("Fecha a entrada. Quem usava {servico} de outro aparelho para falar com este PC deixa de conseguir.")
+            },
         ),
         Mudanca::MoverInterface { interface, para, .. } => {
             // Sem zona de destino: volta a seguir a zona padrão
