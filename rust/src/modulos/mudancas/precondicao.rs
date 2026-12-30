@@ -54,6 +54,12 @@ pub fn aplicavel(estado: &Estado, m: &Mudanca) -> Result<(), String> {
                         porta.texto()
                     ));
                 }
+                // Já liberada por uma faixa maior (ex.: 1025-65535): abrir não muda nada
+                if abrir
+                    && let Some(f) = c.portas.iter().find(|f| *f != porta && crate::modulos::presets::presets::cobre(f, porta))
+                {
+                    return Err(format!("A porta {} já está liberada na zona {zona} pela faixa {} ({nome}).", porta.texto(), f.texto()));
+                }
                 if !abrir && !tem {
                     if let Some(f) = c.portas.iter().find(|f| f.protocolo == porta.protocolo && f.porta.split_once('-').is_some_and(|(a, b)| {
                         let n = porta.porta.parse::<u32>().unwrap_or(0);

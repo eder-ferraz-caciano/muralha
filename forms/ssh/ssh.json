@@ -20,7 +20,7 @@
             "class": "Panel",
             "name": "pnlSshBotoes",
             "align": "right",
-            "width": 470,
+            "width": 560,
             "children": [
               {
                 "class": "Button",

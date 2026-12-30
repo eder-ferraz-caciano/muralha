@@ -286,6 +286,13 @@ fn mostrar_proposta(ui: &mut Ui) {
     let valida = p.as_ref().map(avaliar);
     t.btnRevisar.set_enabled(ui, matches!(valida, Some(Ok(_))));
     t.btnRecusar.set_enabled(ui, p.is_some());
+    // Dicas que explicam o estado dos botões
+    t.btnRevisar.set_hint(ui, match &valida {
+        Some(Ok(_)) => "Abre a confirmação com o texto exato e o risco",
+        Some(Err(_)) => "Proposta inválida: só dá para recusar",
+        None => "Escolha uma proposta da lista primeiro",
+    });
+    t.btnRecusar.set_hint(ui, if p.is_some() { "Tira a proposta da fila sem aplicar nada" } else { "Escolha uma proposta da lista primeiro" });
     let texto = match p {
         Some(p) if matches!(valida, Some(Err(_))) => format!(
             "### ⚠ Proposta inválida\n\n{}\n\nEla não pode ser aplicada. Pode ter sido escrita por fora do Muralha na pasta da fila, ou o estado mudou. **Recuse.**\n\nArquivo: `{}.json`",
@@ -316,7 +323,7 @@ fn mostrar_proposta(ui: &mut Ui) {
 fn como_conectar(simulacao: bool) -> String {
     let env = if simulacao { ",\n      \"env\": { \"MURALHA_SIMULACAO\": \"1\" }" } else { "" };
     format!(
-        "No seu cliente MCP (Claude Desktop, Claude Code, etc.), adicione:\n\n```json\n{{\n  \"mcpServers\": {{\n    \"muralha\": {{\n      \"command\": \"muralha\",\n      \"args\": [\"--mcp\"]{env}\n    }}\n  }}\n}}\n```\n\nSó **stdio**: o Muralha não abre porta nenhuma. Ferramentas: estado do firewall, USB e histórico de USB, SSH e sessões, conexões bloqueadas, relatório do Vigia, histórico de mudanças e **propor_mudanca** (só propõe)."
+        "No seu cliente MCP (Claude Desktop, Claude Code, etc.), adicione:\n\n```json\n{{\n  \"mcpServers\": {{\n    \"muralha\": {{\n      \"command\": \"muralha\",\n      \"args\": [\"--mcp\"]{env}\n    }}\n  }}\n}}\n```\n\nSó **stdio**: o servidor do assistente não abre porta nenhuma. Ferramentas: estado do firewall, USB e histórico de USB, SSH e sessões, conexões bloqueadas, relatório do Vigia, histórico de mudanças e **propor_mudanca** (só propõe)."
     )
 }
 

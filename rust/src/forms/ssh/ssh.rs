@@ -161,7 +161,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
         texto += "- ▲▲ **Tire o SSH da internet:** clique em \"Só para a rede de casa\".\n";
     }
     if !s.tem_chave {
-        texto += "- ▲ **Use chave em vez de senha.** No computador de onde você vai entrar, rode `ssh-keygen` e depois `ssh-copy-id seu-usuario@ip-deste-pc`. Com a chave funcionando, dá para desligar a senha.\n";
+        texto += "- **Use chave em vez de senha.** No computador de onde você vai entrar, rode `ssh-keygen` e depois `ssh-copy-id seu-usuario@ip-deste-pc`. Com a chave funcionando, dá para desligar a senha.\n";
     }
     texto += "- **Não deixe entrar como root** (`PermitRootLogin no`): quem tenta invadir sempre tenta o root primeiro.\n";
     texto += "- **Poucas tentativas por conexão** (`MaxAuthTries 3`): atrapalha quem tenta adivinhar a senha.\n";

@@ -121,7 +121,7 @@ fn escolhido<'a>(ui: &Ui, itens: &'a [Item]) -> Option<&'a Item> {
 fn talvez(v: Option<bool>, sim: &str, nao: &str) -> String {
     match v {
         Some(true) => format!("✓ {sim}"),
-        Some(false) => format!("▲ {nao}"),
+        Some(false) => format!("✖ {nao}"),
         None => "– não deu para saber".into(),
     }
 }

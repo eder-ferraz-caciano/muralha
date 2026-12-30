@@ -182,6 +182,12 @@ pub fn inspecionar(cfg: &Config, pasta: &str) -> Result<(Vec<Aviso>, Option<Stri
         return Err("Escreva a pasta do projeto que você acabou de baixar.".into());
     }
     let p = conferir_pasta(pasta)?;
+    // A pasta pessoal ou a raiz inteira levariam muitos minutos: pede a pasta do projeto
+    let casa = std::env::var_os("HOME").map(PathBuf::from);
+    let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
+    if canon == std::path::Path::new("/") || casa.as_ref().is_some_and(|c| std::fs::canonicalize(c).unwrap_or_else(|_| c.clone()) == canon) {
+        return Err("Escolha a pasta de um projeto (por exemplo ~/Downloads/projeto), não a pasta pessoal ou o disco inteiro: examinar tudo levaria muitos minutos.".into());
+    }
     let mut opcoes = Opcoes { registro_cargo: None, checksums_gradle: None };
     let mut erro = None;
     if cfg.consultas_internet && simulacao() {

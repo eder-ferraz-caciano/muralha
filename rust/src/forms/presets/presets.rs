@@ -96,6 +96,7 @@ fn mostrar_previa(ui: &mut Ui, estado: &Estado) {
     if preset.pede_porta && porta.trim().is_empty() {
         t.mdPrevia.set_text(ui, "Digite a porta acima para ver o que muda.");
         t.btnAplicarPreset.set_enabled(ui, false);
+        t.btnAplicarPreset.set_hint(ui, "Digite a porta primeiro");
         return;
     }
     match montar(preset.id, estado, &porta) {
@@ -108,10 +109,12 @@ fn mostrar_previa(ui: &mut Ui, estado: &Estado) {
             }
             t.mdPrevia.set_text(ui, texto);
             t.btnAplicarPreset.set_enabled(ui, true);
+            t.btnAplicarPreset.set_hint(ui, "Abre a confirmação com o texto exato e o risco");
         }
         Err(erro) => {
             t.mdPrevia.set_text(ui, format!("_{}_", md(&erro)));
             t.btnAplicarPreset.set_enabled(ui, false);
+            t.btnAplicarPreset.set_hint(ui, erro.as_str());
         }
     }
 }

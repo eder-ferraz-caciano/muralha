@@ -351,6 +351,11 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
             }
             r0
         }
+        // Volta a ligar no início do PC, mas continua parado agora (o inverso de "Não ligar ao iniciar")
+        Mudanca::SshDefinir { de, para } if !de.ativo && !para.ativo && para.no_boot => r(
+            Nivel::Medio,
+            "Continua parado agora, mas volta a LIGAR SOZINHO quando o PC iniciar.".into(),
+        ),
         Mudanca::SshDefinir { para, .. } if para.no_boot => r(
             Nivel::Medio,
             "Desliga só agora: o SSH continua marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use \"Não ligar ao iniciar\" na seção SSH.".into(),

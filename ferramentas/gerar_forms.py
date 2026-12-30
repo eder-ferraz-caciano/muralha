@@ -231,7 +231,7 @@ gravar("forms/usb/usb.json", usb)
 # #region SSH
 ssh = form("frmSsh", "SSH", [
     c("Panel", "pnlSshTopo", style="card", align="top", height=96, filhos=[
-        c("Panel", "pnlSshBotoes", align="right", width=470, filhos=[
+        c("Panel", "pnlSshBotoes", align="right", width=560, filhos=[
             c("Button", "btnSshCasa", align="right", width=200, style="secondary", icon="material:home", text="Só para a rede de casa", margins=[8, 0, 0, 0], on_click="btnSshCasa_click"),
             c("Button", "btnSshBoot", align="right", width=180, style="secondary", icon="material:block", text="Não ligar ao iniciar", visible=False,
               hint="Tira o SSH do início do PC (continua desligado agora)", margins=[8, 0, 0, 0], on_click="btnSshBoot_click"),
