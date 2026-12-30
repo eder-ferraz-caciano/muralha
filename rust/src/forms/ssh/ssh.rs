@@ -115,6 +115,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
     t.btnSshCasa.set_enabled(ui, falta_casa);
     t.btnSshCasa.set_hint(ui, if falta_casa { "Tira o SSH da internet e deixa só na rede de casa" } else { "Já está assim: só a rede de casa alcança o SSH" });
     t.btnSshLigar.set_text(ui, if s.ativo { "Desligar" } else { "Ligar" });
+    t.btnSshLigar.set_hint(ui, if !s.instalado { "O servidor SSH não está instalado" } else if !s.erro.is_empty() { "Não deu para ler o estado do SSH" } else if s.ativo { "Para o SSH agora (pede confirmação)" } else { "Liga o SSH agora (pede confirmação)" });
 
     // Quem alcança: zonas da internet e a de casa
     let internet: Vec<&Zona> = zonas_da_internet(estado).into_iter().filter(|z| libera_ssh(z)).collect();

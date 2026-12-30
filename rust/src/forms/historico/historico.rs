@@ -101,6 +101,7 @@ fn mostrar_detalhe(ui: &mut Ui, lista: &[Registro]) {
         t.estHistorico.set_visible(ui, true);
         t.mdRegistro.set_visible(ui, false);
         t.btnDesfazer.set_enabled(ui, false);
+        t.btnDesfazer.set_hint(ui, "Escolha um registro na lista");
         return;
     };
     t.estHistorico.set_visible(ui, false);
@@ -132,6 +133,7 @@ fn mostrar_detalhe(ui: &mut Ui, lista: &[Registro]) {
         t.mdRegistro.set_text(ui, texto.clone());
     }
     t.btnDesfazer.set_enabled(ui, aplicavel);
+    t.btnDesfazer.set_hint(ui, if aplicavel { "Abre a confirmação com o inverso desta mudança" } else { "Não há o que desfazer: veja a explicação no registro" });
     // Desfazer um desfazer é refazer: o botão diz o que vai acontecer
     t.btnDesfazer.set_text(ui, if r.titulo.starts_with("Desfazer") { "Refazer" } else { "Desfazer" });
 }

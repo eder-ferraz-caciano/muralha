@@ -115,7 +115,7 @@ fn situacao(estado: &Estado, pior: Option<Nivel>) -> (BannerStyle, String, Strin
         Some(Nivel::Medio) => (
             BannerStyle::Warning,
             "Protegido contra a internet, com pontos de atenção".into(),
-            "Da internet, só entra o necessário (DHCPv6 e mDNS, locais). Há itens da rede de casa ou diferenças entre agora e o permanente para conferir.".into(),
+            "Da internet, só entra o necessário (DHCPv6 e mDNS, locais). Há itens marcados com ● abaixo para conferir.".into(),
         ),
         _ => (
             BannerStyle::Success,

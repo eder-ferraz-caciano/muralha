@@ -22,6 +22,7 @@ impl FrmBloqueios {
     // Lê o journal em segundo plano
     pub fn btnLerJournal_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
         sender.set_enabled(ui, false);
+        sender.set_hint(ui, "Lendo o registro…");
         self.lblBloqueiosEstado.set_text(ui, "Lendo o registro do sistema (journal)… Num journal grande, pode levar alguns minutos.");
         // O centro também diz que está lendo (não "Nada lido ainda")
         self.estBloqueios.set_visible(ui, true);
@@ -31,6 +32,7 @@ impl FrmBloqueios {
         let form = self.form.id();
         ui.background(form, || journal::ler_periodo(24), move |ui, resultado| {
             sender.set_enabled(ui, true);
+            sender.set_hint(ui, "Lê as tentativas bloqueadas das últimas 24 horas");
             match resultado {
                 Ok(lista) => mostrar_tentativas(ui, &lista),
                 Err(erro) => {

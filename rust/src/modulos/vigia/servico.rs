@@ -96,7 +96,8 @@ pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
 pub fn grande_demais(p: &std::path::Path) -> Option<String> {
     let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
-    (canon.components().count() <= 2 || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
+    let escrito: PathBuf = p.components().collect();
+    (canon.components().count() <= 2 || escrito.components().count() <= 2 || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
         format!("\"{}\" é grande demais: escolha a pasta de projetos (por exemplo ~/Documentos/GitHub), não a pasta pessoal ou o disco inteiro.", p.display())
     })
 }
@@ -434,10 +435,13 @@ pub fn clamav(pasta: &str) -> Result<Vec<Aviso>, String> {
     // O antivírus aceita /tmp, /media, /mnt ou ~/Downloads; não a raiz, a pessoal inteira, pastas do
     // sistema de primeiro nível (/usr, /etc) nem as virtuais (/proc, /sys, /dev, /run)
     let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
-    let primeiro = canon.components().nth(1).map(|c| c.as_os_str().to_string_lossy().to_string()).unwrap_or_default();
-    if ["proc", "sys", "dev", "run"].contains(&primeiro.as_str())
-        || (canon.components().count() == 2 && !["tmp", "media", "mnt", "srv"].contains(&primeiro.as_str()))
-    {
+    // Vale para o caminho resolvido e para o escrito (/lib é link para /usr/lib)
+    let recusa = |c: &std::path::Path| {
+        let primeiro = c.components().nth(1).map(|x| x.as_os_str().to_string_lossy().to_string()).unwrap_or_default();
+        ["proc", "sys", "dev", "run"].contains(&primeiro.as_str())
+            || (c.components().count() <= 2 && !["tmp", "media", "mnt", "srv"].contains(&primeiro.as_str()))
+    };
+    if recusa(&canon) || recusa(&p) {
         return Err(format!("\"{}\" não serve para o antivírus: escolha uma pasta com arquivos seus, como ~/Downloads.", p.display()));
     }
     let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));

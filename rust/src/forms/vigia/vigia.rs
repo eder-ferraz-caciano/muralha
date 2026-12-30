@@ -118,7 +118,7 @@ impl FrmVigia {
                 Ok((pasta, (avisos, erro))) => {
                     let n = avisos.iter().filter(|a| a.nivel <= Nivel::Medio).count();
                     let pior = avisos.iter().map(|a| a.nivel).min().filter(|n| *n <= Nivel::Medio);
-                    tela(|t| t.inspecao = Some((pasta.trim().to_string(), avisos)));
+                    tela(|t| t.inspecao = Some((std::path::Path::new(pasta.trim()).components().collect::<std::path::PathBuf>().display().to_string(), avisos)));
                     if let Some(t) = FrmVigia::components(ui) {
                         t.lstRepos.set_item_index(ui, 0);
                         t.lblExame.set_text(ui, match (n, erro) {
