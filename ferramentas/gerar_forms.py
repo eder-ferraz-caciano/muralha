@@ -64,7 +64,7 @@ principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — 
         c("Label", "lblConfTitulo", align="top", height=30, style="title", text="Confirmar mudança"),
         c("Banner", "bnrConfRisco", align="top", auto_size=True, margins=[0, 8, 0, 8]),
         c("Panel", "pnlConfBotoes", align="bottom", height=44, margins=[0, 12, 0, 0], filhos=[
-            c("Button", "btnConfirmar", align="right", width=190, text="Aplicar mudança", icon="material:check", on_click="btnConfirmar_click"),
+            c("Button", "btnConfirmar", align="right", width=190, text="Aplicar mudança", icon="material:check", hint="Aplica a mudança descrita acima (risco alto pede \"Entendi o risco\" marcado)", on_click="btnConfirmar_click"),
             c("Button", "btnCancelar", align="right", width=120, style="secondary", text="Cancelar", cancel_button=True, margins=[0, 0, 8, 0], on_click="btnCancelar_click"),
             c("CheckBox", "chkEntendi", align="client", text="Entendi o risco", visible=False, on_change="chkEntendi_change"),
         ]),
@@ -160,7 +160,7 @@ presets = form("frmPresets", "Presets", [
             c("Edit", "edtPortaPreset", align="left", width=220, label="Porta (TCP)", placeholder="ex.: 5173", on_change="edtPortaPreset_change"),
         ]),
         c("Panel", "pnlPresetBotoes", align="bottom", height=44, filhos=[
-            c("Button", "btnAplicarPreset", align="right", width=190, text="Revisar e aplicar", icon="material:fact_check", on_click="btnAplicarPreset_click"),
+            c("Button", "btnAplicarPreset", align="right", width=190, text="Revisar e aplicar", icon="material:fact_check", hint="Escolha um preset que ainda tenha algo a fazer; abre a confirmação", on_click="btnAplicarPreset_click"),
         ]),
         c("Label", "lblPreviaRotulo", align="top", height=20, style="caption", text="O que vai mudar", margins=[0, 8, 0, 0]),
         c("Markdown", "mdPrevia", text="", align="client"),
@@ -233,7 +233,7 @@ ssh = form("frmSsh", "SSH", [
     c("Panel", "pnlSshTopo", style="card", align="top", height=96, filhos=[
         c("Panel", "pnlSshBotoes", align="right", width=470, filhos=[
             c("Button", "btnSshCasa", align="right", width=200, style="secondary", icon="material:home", text="Só para a rede de casa", margins=[8, 0, 0, 0], on_click="btnSshCasa_click"),
-            c("Button", "btnSshBoot", align="right", width=190, style="secondary", icon="material:block", text="Não ligar ao iniciar", visible=False,
+            c("Button", "btnSshBoot", align="right", width=180, style="secondary", icon="material:block", text="Não ligar ao iniciar", visible=False,
               hint="Tira o SSH do início do PC (continua desligado agora)", margins=[8, 0, 0, 0], on_click="btnSshBoot_click"),
             c("Button", "btnSshLigar", align="right", width=150, icon="material:power_settings_new", text="Ligar", on_click="btnSshLigar_click"),
             c("CheckBox", "chkSshBoot", align="bottom", height=28, text="Também ao iniciar o PC", checked=False),
@@ -336,7 +336,7 @@ vigia = form("frmVigia", "Vigia", [
             c("Panel", "pnlDesativados", align="bottom", height=150, margins=[0, 8, 0, 0], filhos=[
                 c("Label", "lblDesativadosRotulo", align="top", height=20, style="caption", text="Desativados pelo Muralha (com desfazer)"),
                 c("Panel", "pnlDesatBotoes", align="bottom", height=40, filhos=[
-                    c("Button", "btnReativar", align="right", width=140, style="secondary", icon="material:undo", text="Reativar", on_click="btnReativar_click"),
+                    c("Button", "btnReativar", align="right", width=140, style="secondary", icon="material:undo", text="Reativar", hint="Escolha um item desativado para religá-lo", on_click="btnReativar_click"),
                     c("Button", "btnFotografar", align="left", width=170, style="secondary", icon="material:refresh", text="Olhar de novo", on_click="btnFotografar_click"),
                 ]),
                 c("ListBox", "lstDesativados", align="client", item_height=36),

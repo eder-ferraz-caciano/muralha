@@ -103,7 +103,11 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
     match id {
         "porta-dev-casa" => {
             let zona = casa()?;
-            let porta = ler_porta(porta, "tcp")?;
+            // Este preset é só TCP: "8080/udp" ganha uma explicação clara
+            if porta.trim().to_lowercase().ends_with("/udp") {
+                return Err("Este preset abre só portas TCP (o normal para servidores de desenvolvimento). Para UDP, use Ações → Abrir porta.".into());
+            }
+            let porta = ler_porta(porta.trim().trim_end_matches("/tcp").trim_end_matches("/TCP"), "tcp")?;
             let z = estado.zona(&zona).ok_or("zona sumiu")?;
             let coberta = z.runtime.portas.iter().any(|p| cobre(p, &porta));
             let fecha_internet = zonas_da_internet(estado)

@@ -77,7 +77,7 @@ fn escolhido<'a>(ui: &Ui, usb: &'a EstadoUsb) -> Option<&'a Dispositivo> {
 fn linha(d: &Dispositivo) -> String {
     let marca = match d.politica {
         Politica::Permitir => "✓",
-        _ => "○",
+        _ => "✖",
     };
     let nome = if d.nome.is_empty() { d.codigo.as_str() } else { d.nome.as_str() };
     format!("{marca} {nome} · {} · {}", d.tipo(), d.politica.nome())
@@ -307,6 +307,9 @@ pub fn responder_aviso(ui: &mut Ui, para: Option<(Politica, bool)>) {
     }
     let id = AVISO.with(|a| a.replace(None));
     fechar_faixa(ui);
+    if para.is_none() {
+        avisos::sucesso(ui, "Continua bloqueado", "O dispositivo segue bloqueado. Dá para permitir depois na seção USB.");
+    }
     let (Some(id), Some((politica, permanente)), Some(estado)) = (id, para, conexao::ultimo()) else {
         return;
     };

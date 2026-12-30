@@ -353,7 +353,12 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
         }
         Mudanca::SshDefinir { para, .. } if para.no_boot => r(
             Nivel::Medio,
-            "Desliga só agora: o SSH continua marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use o botão Desligar da seção SSH com \"Também ao iniciar o PC\" marcado.".into(),
+            "Desliga só agora: o SSH continua marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use \"Não ligar ao iniciar\" na seção SSH.".into(),
+        ),
+        // Já parado: só deixa de ligar sozinho no início do PC
+        Mudanca::SshDefinir { de, .. } if !de.ativo => r(
+            Nivel::Baixo,
+            "O SSH já está parado; agora ele também deixa de ligar sozinho quando o PC iniciar.".into(),
         ),
         Mudanca::SshDefinir { .. } => r(
             Nivel::Baixo,
@@ -362,7 +367,7 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
         Mudanca::Ssh { ligar: true, .. } => risco_ssh(estado),
         Mudanca::Ssh { ligar: false, no_boot: false } if estado.ssh.no_boot => r(
             Nivel::Medio,
-            "Desliga só até reiniciar: o SSH está marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, marque \"Também ao iniciar o PC\".".into(),
+            "Desliga só até reiniciar: o SSH está marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use \"Não ligar ao iniciar\" na seção SSH depois.".into(),
         ),
         Mudanca::Ssh { ligar: false, .. } => r(
             Nivel::Baixo,

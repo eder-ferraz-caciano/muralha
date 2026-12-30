@@ -198,7 +198,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             } else if crate::modulos::protecao::nota::internet_alcanca(estado, e.porta, &e.protocolo) {
                 "▲ a INTERNET alcança"
             } else {
-                "✓ aceita da rede (o firewall decide quem chega)"
+                "– aceita da rede (o firewall decide quem chega)"
             }
         );
     }

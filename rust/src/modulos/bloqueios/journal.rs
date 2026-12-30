@@ -28,6 +28,10 @@ pub fn ler() -> Result<Vec<Tentativa>, String> {
 
 // O mesmo, nas últimas `horas` (1 a 168; o número vira o argumento, nunca texto de fora)
 pub fn ler_periodo(horas: u32) -> Result<Vec<Tentativa>, String> {
+    // Na simulação, as tentativas de exemplo (nunca o journal real deste PC)
+    if crate::compartilhado::conexao::simulacao_ativa() {
+        return Ok(exemplo());
+    }
     let desde = format!("--since=-{}h", horas.clamp(1, 24 * 7));
     let saida = Command::new("journalctl")
         .args([

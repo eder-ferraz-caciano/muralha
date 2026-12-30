@@ -42,7 +42,7 @@
                 "class": "Button",
                 "name": "btnSshBoot",
                 "align": "right",
-                "width": 190,
+                "width": 180,
                 "style": "secondary",
                 "icon": "material:block",
                 "text": "Não ligar ao iniciar",

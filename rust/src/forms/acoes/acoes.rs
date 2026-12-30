@@ -193,7 +193,15 @@ fn montar_campos(ui: &mut Ui, estado: &Estado) {
     }
     t.cmbZona.set_items(ui, &zonas);
     t.cmbZona.set_values(ui, "");
-    let escolhida = if zonas.contains(&zona_antes) { zona_antes } else { estado.zona_padrao.clone() };
+    // Sem escolha anterior, abrir porta começa pela rede de casa (o caminho mais seguro)
+    let casa = crate::modulos::saude::exposicao::zona_de_casa(estado).map(|z| z.nome.clone());
+    let escolhida = if zonas.contains(&zona_antes) {
+        zona_antes
+    } else if acao == Acao::AbrirPorta && let Some(c) = casa {
+        c
+    } else {
+        estado.zona_padrao.clone()
+    };
     t.cmbZona.set_value(ui, escolhida);
     let movendo = matches!(acao, Acao::MoverInterface | Acao::MoverOrigem);
     t.cmbZona.set_label(ui, if movendo { "Para a zona" } else { "Zona" });
@@ -400,7 +408,7 @@ pub fn montar_mudanca(ui: &mut Ui, estado: &Estado) -> Result<Mudanca, String> {
 // A explicação da ação, em linguagem leiga
 fn dica(acao: Acao) -> &'static str {
     match acao {
-        Acao::AbrirPorta => "**Abrir porta** deixa programas de outros aparelhos se conectarem a um programa deste PC naquela porta.\n\n- Numa zona da **internet** (◉), qualquer pessoa de fora pode tentar. Evite.\n- Na zona da **rede de casa** (⌂), só os aparelhos do seu wifi.\n- **Agora** vale até reiniciar; **permanente** vale depois de recarregar; o normal é **os dois**.",
+        Acao::AbrirPorta => "**Abrir porta** deixa programas de outros aparelhos se conectarem a um programa deste PC naquela porta.\n\n- Numa zona da **internet** (a zona padrão, em geral), qualquer pessoa de fora pode tentar. Evite.\n- Na zona da **rede de casa**, só os aparelhos do seu wifi.\n- **Agora** vale até reiniciar; **permanente** vale depois de recarregar; o normal é **os dois**.",
         Acao::FecharPorta => "**Fechar porta** tira a liberação. O programa continua rodando, mas ninguém de fora alcança mais.",
         Acao::LiberarServico => "Um **serviço** é um pacote de portas com nome (ex.: `ssh` = 22/tcp). Liberar na zona da rede de casa é bem mais seguro que na da internet.",
         Acao::TirarServico => "**Tirar serviço** fecha as portas daquele serviço nesta zona.",

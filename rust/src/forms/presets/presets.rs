@@ -104,7 +104,7 @@ fn mostrar_previa(ui: &mut Ui, estado: &Estado) {
             // O mesmo cálculo da confirmação (cada passo sobre o estado depois dos anteriores)
             let (_, riscos) = crate::modulos::mudancas::risco::risco_do_lote(estado, &lote);
             for (m, r) in lote.iter().zip(riscos) {
-                texto += &format!("- {} {} — {}\n", marca(r.nivel), md(&m.descricao()), md(&r.texto));
+                texto += &format!("- {} {}: {} — {}\n", marca(r.nivel), r.nivel.nome(), md(&m.descricao()), md(&r.texto));
             }
             t.mdPrevia.set_text(ui, texto);
             t.btnAplicarPreset.set_enabled(ui, true);

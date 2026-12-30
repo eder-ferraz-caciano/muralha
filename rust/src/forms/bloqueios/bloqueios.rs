@@ -22,7 +22,7 @@ impl FrmBloqueios {
     // Lê o journal em segundo plano
     pub fn btnLerJournal_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
         sender.set_enabled(ui, false);
-        self.lblBloqueiosEstado.set_text(ui, "Lendo o registro do sistema (journal)… Pode levar até um minuto num journal grande.");
+        self.lblBloqueiosEstado.set_text(ui, "Lendo o registro do sistema (journal)… Num journal grande, pode levar alguns minutos.");
         // O centro também diz que está lendo (não "Nada lido ainda")
         self.estBloqueios.set_visible(ui, true);
         self.mdTentativas.set_visible(ui, false);
@@ -63,9 +63,9 @@ fn estado_registro() -> String {
 
 // A data no mesmo formato do resto do app (dd/mm/aaaa hh:mm:ss)
 fn data_curta(iso: &str) -> String {
-    chrono::DateTime::parse_from_str(iso, "%Y-%m-%dT%H:%M:%S%z")
-        .or_else(|_| chrono::DateTime::parse_from_rfc3339(iso))
-        .map(|d| d.with_timezone(&chrono::Local).format("%d/%m/%Y %H:%M:%S").to_string())
+    chrono::NaiveDateTime::parse_from_str(iso.get(..19).unwrap_or(iso), "%Y-%m-%d %H:%M:%S")
+        .or_else(|_| chrono::NaiveDateTime::parse_from_str(iso.get(..19).unwrap_or(iso), "%Y-%m-%dT%H:%M:%S"))
+        .map(|d| d.format("%d/%m/%Y %H:%M:%S").to_string())
         .unwrap_or_else(|_| iso.to_string())
 }
 
@@ -75,6 +75,12 @@ pub fn mostrar_tentativas(ui: &mut Ui, lista: &[Tentativa]) {
         return;
     };
     let estado = estado_registro();
+    // Registro desligado agora, mas o journal tem tentativas de quando estava ligado
+    let estado = if !lista.is_empty() && conexao::ultimo().is_some_and(|e| e.log_negados == "off") {
+        "Estas tentativas são de quando o registro estava ligado; agora ele está DESLIGADO e não anota novas.".to_string()
+    } else {
+        estado
+    };
     t.lblBloqueiosEstado.set_text(ui, format!("{} {estado}", match lista.len() { 0 => "Nenhuma tentativa encontrada.".to_string(), 1 => "1 tentativa encontrada.".to_string(), n => format!("{n} tentativas encontradas.") }));
     if lista.is_empty() {
         t.estBloqueios.set_visible(ui, true);
@@ -90,6 +96,10 @@ pub fn mostrar_tentativas(ui: &mut Ui, lista: &[Tentativa]) {
     }
     t.estBloqueios.set_visible(ui, false);
     t.mdTentativas.set_visible(ui, true);
+    // A mais recente primeiro
+    let mut lista = lista.to_vec();
+    lista.sort_by(|a, b| b.quando.cmp(&a.quando));
+    let lista = &lista[..];
     let mut texto = String::from("| Quando | Origem | Porta | Zona | Interface | Resultado |\n|---|---|---|---|---|---|\n");
     for x in lista.iter().take(200) {
         texto += &format!(
@@ -103,10 +113,14 @@ pub fn mostrar_tentativas(ui: &mut Ui, lista: &[Tentativa]) {
             md(&x.acao)
         );
     }
+    // Ruído comum da rede local, explicado
+    if lista.iter().any(|x| x.porta == "1900" || x.porta == "5353") {
+        texto += "\n_As tentativas na porta 1900/udp (SSDP) ou 5353/udp (mDNS) costumam ser aparelhos da rede anunciando-se (TV, roteador, impressora): normalmente não é ataque._\n";
+    }
     t.mdTentativas.set_text(ui, texto);
     let mut origens = String::new();
     for (origem, n) in por_origem(lista).into_iter().take(12) {
-        let tipo = if crate::modulos::mudancas::validacao::source_privada(&origem) { "casa" } else { "internet" };
+        let tipo = if crate::modulos::mudancas::validacao::source_privada(&origem) { "rede local" } else { "internet" };
         origens += &format!("- `{}` — {n}× ({tipo})\n", md(&origem));
     }
     t.mdOrigens.set_text(ui, origens);

@@ -277,6 +277,7 @@
                 "width": 190,
                 "text": "Aplicar mudança",
                 "icon": "material:check",
+                "hint": "Aplica a mudança descrita acima (risco alto pede \"Entendi o risco\" marcado)",
                 "on_click": "btnConfirmar_click"
               },
               {

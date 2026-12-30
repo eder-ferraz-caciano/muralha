@@ -99,7 +99,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             format!("{} {} · SSH LIGADO e a INTERNET alcança: qualquer um pode tentar entrar", crate::compartilhado::texto::marca(nivel), nivel.nome()),
         );
     } else if s.ativo {
-        t.lblSshEstado.set_text(ui, "⚠ SSH LIGADO: o PC aceita acesso remoto ao terminal");
+        t.lblSshEstado.set_text(ui, "SSH LIGADO: o PC aceita acesso remoto ao terminal");
     } else {
         t.lblSshEstado.set_text(
             ui,
@@ -132,7 +132,7 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
     match casa.filter(|_| !estado.panico) {
         _ if estado.panico => {}
         Some(z) if libera_ssh(z) => {
-            quem += &format!("- ⚠ **Rede de casa** ({}): alcança\n", z.runtime.sources.join(", "));
+            quem += &format!("- **Rede de casa** ({}): alcança\n", z.runtime.sources.join(", "));
         }
         Some(z) => quem += &format!("- ✓ **Rede de casa** ({}): não alcança\n", z.runtime.sources.join(", ")),
         None => quem += "- – **Rede de casa:** não há zona só da casa (se a zona da casa recebeu uma origem pública, a seção Proteção mostra como tirá-la)\n",
@@ -163,9 +163,9 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
     if !s.tem_chave {
         texto += "- ▲ **Use chave em vez de senha.** No computador de onde você vai entrar, rode `ssh-keygen` e depois `ssh-copy-id seu-usuario@ip-deste-pc`. Com a chave funcionando, dá para desligar a senha.\n";
     }
-    texto += "- • **Não deixe entrar como root** (`PermitRootLogin no`): quem tenta invadir sempre tenta o root primeiro.\n";
-    texto += "- • **Poucas tentativas por conexão** (`MaxAuthTries 3`): atrapalha quem tenta adivinhar a senha.\n";
-    texto += "- • **Deixe desligado quando não usa.** Ligar só na hora custa um clique.\n";
+    texto += "- **Não deixe entrar como root** (`PermitRootLogin no`): quem tenta invadir sempre tenta o root primeiro.\n";
+    texto += "- **Poucas tentativas por conexão** (`MaxAuthTries 3`): atrapalha quem tenta adivinhar a senha.\n";
+    texto += "- **Deixe desligado quando não usa.** Ligar só na hora custa um clique.\n";
     texto += "\nAs três linhas de configuração ficam em `/etc/ssh/sshd_config.d/` (precisa de administrador).";
     t.mdSsh.set_text(ui, texto);
 }

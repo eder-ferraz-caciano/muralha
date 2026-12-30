@@ -467,6 +467,7 @@
                         "style": "secondary",
                         "icon": "material:undo",
                         "text": "Reativar",
+                        "hint": "Escolha um item desativado para religá-lo",
                         "on_click": "btnReativar_click"
                       },
                       {

@@ -41,6 +41,13 @@ pub fn recarregar(ui: &mut Ui) {
 pub fn mostrar_todas(ui: &mut Ui, estado: &Estado, origem: &str) {
     if let Some(principal) = FrmPrincipal::components(ui) {
         let simulacao = origem == "simulação";
+        // O modo pânico aparece no cabeçalho de todas as seções
+        if estado.panico {
+            principal.chpOrigem.set_text(ui, if simulacao { "PÂNICO: rede cortada (simulação)" } else { "PÂNICO: rede cortada" });
+            principal.chpOrigem.set_style(ui, crate::generated::ChipStyle::Danger);
+            principal.chpOrigem.set_hint(ui, "O modo pânico corta toda a rede. Desligue em Ações ou na Proteção.");
+        } else {
+        principal.chpOrigem.set_hint(ui, "");
         principal.chpOrigem.set_text(
             ui,
             if simulacao {
@@ -57,6 +64,7 @@ pub fn mostrar_todas(ui: &mut Ui, estado: &Estado, origem: &str) {
                 crate::generated::ChipStyle::Success
             },
         );
+        }
     }
     crate::generated::saude_saude::mostrar(ui, estado);
     crate::generated::zonas_zonas::mostrar(ui, estado);
