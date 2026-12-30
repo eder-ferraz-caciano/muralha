@@ -165,13 +165,35 @@ fn mostrar_detalhe(ui: &mut Ui, usb: &EstadoUsb) {
     t.btnUsbBloquear.set_enabled(ui, d.politica == Politica::Permitir);
 }
 
-// Como instalar o USBGuard (comandos para o usuário rodar)
-fn instalar() -> &'static str {
-    "O Muralha controla o USB pelo **USBGuard**, o serviço do próprio Fedora. Ele não está ligado neste PC.\n\n\
-Rode num terminal (pede a sua senha):\n\n\
-```\nsudo dnf install usbguard usbguard-dbus\nsudo sh -c 'usbguard generate-policy > /etc/usbguard/rules.conf'\nsudo systemctl enable --now usbguard usbguard-dbus\n```\n\n\
-O segundo comando libera **tudo o que está ligado agora** (o seu teclado e mouse). Dispositivo novo entra bloqueado até você permitir aqui.\n\n\
-Depois, clique em **Atualizar**."
+// Como ligar o USBGuard: só os comandos do que ainda falta neste PC
+fn instalar() -> String {
+    let existe = |nomes: &[&str]| nomes.iter().any(|n| ["/usr/sbin", "/usr/bin"].iter().any(|d| std::path::Path::new(d).join(n).exists()));
+    let daemon = existe(&["usbguard-daemon"]);
+    let dbus = existe(&["usbguard-dbus"]);
+    let politica = std::path::Path::new("/etc/usbguard/rules.conf").metadata().is_ok_and(|m| m.len() > 0);
+    let faltam: Vec<&str> = [(!daemon, "usbguard"), (!dbus, "usbguard-dbus")].into_iter().filter(|(f, _)| *f).map(|(_, n)| n).collect();
+    let mut cmds = Vec::new();
+    if !faltam.is_empty() {
+        cmds.push(format!("sudo dnf install {}", faltam.join(" ")));
+    }
+    if !politica {
+        cmds.push("sudo sh -c 'usbguard generate-policy > /etc/usbguard/rules.conf'".to_string());
+    }
+    cmds.push("sudo systemctl enable --now usbguard usbguard-dbus".to_string());
+    let situacao = match (daemon, dbus) {
+        (true, true) => "O USBGuard está instalado, mas não está ligado.",
+        (true, false) => "O USBGuard está instalado, mas falta o **usbguard-dbus**, que o Muralha usa para conversar com ele.",
+        _ => "O USBGuard não está instalado neste PC.",
+    };
+    let aviso = if politica {
+        ""
+    } else {
+        "\n\nO comando `generate-policy` libera **tudo o que está ligado agora** (o seu teclado e mouse). Dispositivo novo entra bloqueado até você permitir aqui."
+    };
+    format!(
+        "O Muralha controla o USB pelo **USBGuard**, o serviço do próprio Fedora. {situacao}\n\nRode num terminal (pede a sua senha):\n\n```\n{}\n```{aviso}\n\nDepois, clique em **Atualizar**.",
+        cmds.join("\n")
+    )
 }
 // #endregion
 

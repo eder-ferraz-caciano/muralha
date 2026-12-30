@@ -198,7 +198,7 @@ bloqueios = form("frmBloqueios", "Bloqueios", [
     c("Panel", "pnlTentativas", style="card", align="client", margins=[0, 12, 0, 0], filhos=[
         c("Label", "lblTentativasRotulo", align="top", height=20, style="caption", text="Tentativas bloqueadas (só leitura)"),
         c("EmptyState", "estBloqueios", align="client", icon="material:shield", title="Nada lido ainda",
-          text="Clique em \"Ler o registro\". Com o registro desligado, não há tentativas para mostrar."),
+          text="Clique em \"Ler o registro\" para ver as tentativas bloqueadas."),
         c("Markdown", "mdTentativas", align="client", visible=False, text=""),
     ]),
 ])
