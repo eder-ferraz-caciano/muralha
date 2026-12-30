@@ -315,7 +315,7 @@ vigia = form("frmVigia", "Vigia", [
                 c("Switch", "swtInternet", align="bottom", height=32, text="Consultar a internet (OSV e checksum do Gradle)", hint="Envia só o nome e a versão dos pacotes ao OSV e baixa o checksum oficial do Gradle", on_change="swtInternet_change"),
                 c("Panel", "pnlPastas", align="client", filhos=[
                     c("Button", "btnPastas", align="right", width=110, style="secondary", text="Salvar", margins=[8, 18, 0, 0], on_click="btnPastas_click"),
-                    c("Edit", "edtPastas", align="client", label="Pastas vigiadas (separe com ;)", placeholder="~/Documentos/GitHub"),
+                    c("Edit", "edtPastas", align="client", label="Pastas vigiadas (separe com ; ou ,)", placeholder="~/Documentos/GitHub"),
                 ]),
             ]),
             c("ListBox", "lstRepos", align="client", item_height=44, on_change="lstRepos_change"),

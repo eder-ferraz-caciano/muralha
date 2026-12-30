@@ -89,6 +89,16 @@ pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
     Ok(p)
 }
 
+// A raiz, pastas do primeiro nível (/home, /usr...) ou uma que contenha a pessoal: examinar levaria
+// muitos minutos (e olharia outros usuários). Devolve o motivo da recusa
+pub fn grande_demais(p: &std::path::Path) -> Option<String> {
+    let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
+    (canon.components().count() <= 2 || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
+        format!("\"{}\" é grande demais: escolha a pasta de projetos (por exemplo ~/Documentos/GitHub), não a pasta pessoal ou o disco inteiro.", p.display())
+    })
+}
+
 // Simulação ligada?
 fn simulacao() -> bool {
     crate::compartilhado::conexao::simulacao_ativa()
@@ -182,13 +192,8 @@ pub fn inspecionar(cfg: &Config, pasta: &str) -> Result<(Vec<Aviso>, Option<Stri
         return Err("Escreva a pasta do projeto que você acabou de baixar.".into());
     }
     let p = conferir_pasta(pasta)?;
-    // A pasta pessoal ou a raiz inteira levariam muitos minutos: pede a pasta do projeto
-    let casa = std::env::var_os("HOME").map(PathBuf::from);
-    let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
-    // A raiz, pastas do primeiro nível (/home, /usr...) e qualquer pasta que contenha a pessoal
-    let casa_c = casa.as_ref().map(|c| std::fs::canonicalize(c).unwrap_or_else(|_| c.clone()));
-    if canon.components().count() <= 2 || casa_c.as_ref().is_some_and(|c| c.starts_with(&canon)) {
-        return Err("Escolha a pasta de um projeto (por exemplo ~/Downloads/projeto), não a pasta pessoal ou o disco inteiro: examinar tudo levaria muitos minutos.".into());
+    if let Some(e) = grande_demais(&p) {
+        return Err(e);
     }
     let mut opcoes = Opcoes { registro_cargo: None, checksums_gradle: None };
     let mut erro = None;

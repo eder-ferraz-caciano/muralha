@@ -304,7 +304,7 @@
                         "class": "Edit",
                         "name": "edtPastas",
                         "align": "client",
-                        "label": "Pastas vigiadas (separe com ;)",
+                        "label": "Pastas vigiadas (separe com ; ou ,)",
                         "placeholder": "~/Documentos/GitHub"
                       }
                     ]

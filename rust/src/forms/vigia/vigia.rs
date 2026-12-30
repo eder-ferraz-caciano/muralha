@@ -117,13 +117,14 @@ impl FrmVigia {
             match r {
                 Ok((pasta, (avisos, erro))) => {
                     let n = avisos.iter().filter(|a| a.nivel <= Nivel::Medio).count();
+                    let pior = avisos.iter().map(|a| a.nivel).min().filter(|n| *n <= Nivel::Medio);
                     tela(|t| t.inspecao = Some((pasta.trim().to_string(), avisos)));
                     if let Some(t) = FrmVigia::components(ui) {
                         t.lstRepos.set_item_index(ui, 0);
                         t.lblExame.set_text(ui, match (n, erro) {
                             (_, Some(e)) => format!("Inspeção feita, mas a consulta na internet falhou: {e}"),
                             (0, None) => "Inspeção feita: nada médio ou pior. Ainda assim, leia os scripts antes de instalar.".into(),
-                            (n, None) => format!("Inspeção feita: {} médio ou pior. Leia antes de instalar.", plural(n, "aviso", "avisos")),
+                            (n, None) => format!("Inspeção feita: {}, o pior {}. Leia antes de instalar.", plural(n, "aviso", "avisos"), pior.map(|p| p.nome()).unwrap_or("MÉDIO")),
                         });
                     }
                     mostrar(ui);
@@ -155,12 +156,12 @@ impl FrmVigia {
     pub fn btnPastas_click(&mut self, ui: &mut Ui, _sender: crate::generated::Button) {
         let texto = self.edtPastas.text(ui);
         let inteiro = texto.trim().to_string();
-        let pastas: Vec<String> = if !inteiro.is_empty() && config::expandir(&inteiro).is_dir() { vec![inteiro] } else { texto.split(';').map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).collect() };
+        let pastas: Vec<String> = if !inteiro.is_empty() && config::expandir(&inteiro).is_dir() { vec![inteiro] } else { texto.split([';', ',']).map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).collect() };
         if pastas.is_empty() {
             avisos::erro(ui, "Nenhuma pasta", "Escreva pelo menos uma pasta (por exemplo ~/Documentos/GitHub).");
             return;
         }
-        if let Some(e) = pastas.iter().find_map(|p| servico::conferir_pasta(p).err()) {
+        if let Some(e) = pastas.iter().find_map(|p| servico::conferir_pasta(p).err().or_else(|| servico::grande_demais(&config::expandir(p)))) {
             avisos::erro(ui, "Pasta inválida", &e);
             return;
         }
