@@ -191,7 +191,7 @@ gravar("forms/historico/historico.json", historico)
 # #region Bloqueios
 bloqueios = form("frmBloqueios", "Bloqueios", [
     c("Panel", "pnlBloqueiosTopo", style="card", align="top", height=76, filhos=[
-        c("Button", "btnLerJournal", align="right", width=170, height=36, icon="material:manage_search", text="Ler o registro", on_click="btnLerJournal_click"),
+        c("Button", "btnLerJournal", align="right", width=170, height=36, icon="material:manage_search", text="Ler o registro", hint="Lê as tentativas bloqueadas das últimas 24 horas", on_click="btnLerJournal_click"),
         c("Label", "lblBloqueiosEstado", align="client", style="status", wrap=True, v_align="leading", text=""),
     ]),
     cartao("pnlOrigens", "Quem mais tentou", [c("Markdown", "mdOrigens", align="client", text="—")], align="right", width=320, margins=[12, 12, 0, 0]),
@@ -308,7 +308,7 @@ vigia = form("frmVigia", "Vigia", [
                 c("Label", "lblExame", align="client", style="status", wrap=True, v_align="center", text="Ainda não examinado."),
             ]),
             c("Panel", "pnlInspecionar", align="bottom", height=60, margins=[0, 8, 0, 0], filhos=[
-                c("Button", "btnInspecionar", align="right", width=230, style="secondary", icon="material:troubleshoot", text="Inspecionar antes de instalar", margins=[8, 18, 0, 0], on_click="btnInspecionar_click"),
+                c("Button", "btnInspecionar", align="right", width=230, style="secondary", icon="material:troubleshoot", text="Inspecionar antes de instalar", hint="Lê a pasta de um projeto baixado e aponta scripts e dependências suspeitas, sem rodar nada", margins=[8, 18, 0, 0], on_click="btnInspecionar_click"),
                 c("Edit", "edtInspecionar", align="client", label="Projeto que você acabou de clonar (pasta)", placeholder="ex.: ~/Downloads/projeto"),
             ]),
             c("Panel", "pnlConfigVigia", align="bottom", height=96, margins=[0, 8, 0, 0], filhos=[

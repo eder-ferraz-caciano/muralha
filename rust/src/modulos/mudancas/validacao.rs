@@ -10,6 +10,9 @@ pub const PROTOCOLOS: [&str; 4] = ["tcp", "udp", "sctp", "dccp"];
 
 // Lê `8080` ou `3000-3010` com o protocolo; recusa o resto
 pub fn ler_porta(texto: &str, protocolo: &str) -> Result<Porta, String> {
+    // "8080/TCP" vale como "8080/tcp"
+    let protocolo_min = protocolo.trim().to_ascii_lowercase();
+    let protocolo = protocolo_min.as_str();
     let texto = texto.trim();
     let texto = if texto.chars().count() > 20 {
         return Err(

@@ -24,6 +24,7 @@
             "height": 36,
             "icon": "material:manage_search",
             "text": "Ler o registro",
+            "hint": "Lê as tentativas bloqueadas das últimas 24 horas",
             "on_click": "btnLerJournal_click"
           },
           {

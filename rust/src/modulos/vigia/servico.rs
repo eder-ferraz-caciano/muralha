@@ -91,13 +91,21 @@ pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
     Ok(p)
 }
 
+// Dentro de uma pasta do sistema (/usr/lib, /etc/ssh...): não é pasta de projetos nem de arquivos seus
+pub fn do_sistema(c: &std::path::Path) -> bool {
+    let partes: Vec<String> = c.components().skip(1).map(|x| x.as_os_str().to_string_lossy().to_string()).collect();
+    let primeiro = partes.first().map(String::as_str).unwrap_or("");
+    let var_tmp = primeiro == "var" && partes.get(1).is_some_and(|s| s == "tmp");
+    ["usr", "etc", "lib", "lib64", "lib32", "bin", "sbin", "boot", "proc", "sys", "dev", "run", "var"].contains(&primeiro) && !var_tmp
+}
+
 // A raiz, pastas do primeiro nível (/home, /usr...) ou uma que contenha a pessoal: examinar levaria
 // muitos minutos (e olharia outros usuários). Devolve o motivo da recusa
 pub fn grande_demais(p: &std::path::Path) -> Option<String> {
     let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
     let escrito: PathBuf = p.components().collect();
-    (canon.components().count() <= 2 || escrito.components().count() <= 2 || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
+    (canon.components().count() <= 2 || escrito.components().count() <= 2 || do_sistema(&canon) || do_sistema(&escrito) || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
         format!("\"{}\" é grande demais: escolha a pasta de projetos (por exemplo ~/Documentos/GitHub), não a pasta pessoal ou o disco inteiro.", p.display())
     })
 }
@@ -441,7 +449,7 @@ pub fn clamav(pasta: &str) -> Result<Vec<Aviso>, String> {
         ["proc", "sys", "dev", "run"].contains(&primeiro.as_str())
             || (c.components().count() <= 2 && !["tmp", "media", "mnt", "srv"].contains(&primeiro.as_str()))
     };
-    if recusa(&canon) || recusa(&p) {
+    if recusa(&canon) || recusa(&p) || do_sistema(&canon) || do_sistema(&p) {
         return Err(format!("\"{}\" não serve para o antivírus: escolha uma pasta com arquivos seus, como ~/Downloads.", p.display()));
     }
     let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));

@@ -242,6 +242,7 @@
                     "style": "secondary",
                     "icon": "material:troubleshoot",
                     "text": "Inspecionar antes de instalar",
+                    "hint": "Lê a pasta de um projeto baixado e aponta scripts e dependências suspeitas, sem rodar nada",
                     "margins": [
                       8,
                       18,
