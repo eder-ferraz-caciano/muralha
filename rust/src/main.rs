@@ -8,6 +8,11 @@ fn main() -> std::process::ExitCode {
     if std::env::args().nth(1).as_deref() == Some("--mcp") {
         return muralha::modulos::mcp::servidor::rodar();
     }
+    // Uma janela só: duas instâncias brigariam pelos mesmos dados (histórico, fila do assistente)
+    if !muralha::compartilhado::janela::instancia_unica() {
+        eprintln!("muralha: o Muralha já está aberto. Use a janela que já existe.");
+        return std::process::ExitCode::FAILURE;
+    }
     muralha::compartilhado::janela::vigiar_abertura();
     match muralha::app().and_then(|a| a.run()) {
         Ok(()) => std::process::ExitCode::SUCCESS,

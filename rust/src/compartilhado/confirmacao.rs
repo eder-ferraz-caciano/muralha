@@ -123,10 +123,10 @@ pub fn pedir(ui: &mut Ui, titulo: &str, lote: Vec<Mudanca>, desfaz: Option<u64>)
     p.bnrConfRisco.set_text(
         ui,
         match pior {
-            Nivel::Critico if so_usb && bloqueia => "Isso pode travar o seu teclado/mouse. Leia antes de aplicar.",
-            Nivel::Critico if so_usb => "Isso pode deixar um dispositivo perigoso agir neste PC. Leia antes de aplicar.",
+            Nivel::Critico if so_usb && bloqueia => "Isso pode travar o seu teclado/mouse. Leia e marque \"Entendi o risco\" para liberar.",
+            Nivel::Critico if so_usb => "Isso pode deixar um dispositivo perigoso agir neste PC. Leia e marque \"Entendi o risco\" para liberar.",
             Nivel::Alto if so_usb => "Este dispositivo pode digitar, clicar ou criar rede neste PC. Marque \"Entendi o risco\" para liberar.",
-            Nivel::Critico => "Isso pode deixar a internet entrar neste PC. Leia cada item antes de aplicar.",
+            Nivel::Critico => "Isso pode deixar a internet entrar neste PC. Leia cada item e marque \"Entendi o risco\" para liberar.",
             Nivel::Alto => "Isso expõe algo à internet ou corta a rede. Marque \"Entendi o risco\" para liberar.",
             Nivel::Medio => "Merece atenção: confira o que cada item abaixo muda.",
             _ => "Mudança de baixo risco.",

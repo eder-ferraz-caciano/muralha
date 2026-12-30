@@ -145,10 +145,26 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
             ),
             Alcance::RedeDeCasa if tamanho_faixa(porta) > 1000 => r(
                 Nivel::Medio,
-                format!(
-                    "Faixa grande ({} portas) para todo aparelho da rede de casa. Da internet, não entra.",
-                    tamanho_faixa(porta)
-                ),
+                {
+                    let inicio: u32 = porta.porta.split('-').next().and_then(|a| a.trim().parse().ok()).unwrap_or(0);
+                    let sistema = if inicio < 1024 { " Inclui portas de sistema (abaixo de 1024), usadas por serviços do próprio PC." } else { "" };
+                    let ja: Vec<String> = estado
+                        .zona(zona)
+                        .map(|z| z.runtime.portas.iter().filter(|f| {
+                            let lim = |t: &str| -> (u32, u32) {
+                                let (a, b) = t.split_once('-').unwrap_or((t, t));
+                                (a.trim().parse().unwrap_or(0), b.trim().parse().unwrap_or(0))
+                            };
+                            let ((a, b), (c, d)) = (lim(&porta.porta), lim(&f.porta));
+                            f.protocolo == porta.protocolo && a <= d && c <= b
+                        }).map(|f| f.texto()).collect())
+                        .unwrap_or_default();
+                    let parte = if ja.is_empty() { String::new() } else { format!(" Parte já estava liberada ({}).", ja.join(", ")) };
+                    format!(
+                        "Faixa grande ({} portas) para todo aparelho da rede de casa. Da internet, não entra.{sistema}{parte}",
+                        tamanho_faixa(porta)
+                    )
+                },
             ),
             Alcance::RedeDeCasa => {
                 // Porta de um serviço sensível (SSH, Samba...): o mesmo nível que a Saúde dá
@@ -178,8 +194,8 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
                 "Só os contêineres do Docker alcançam esta zona.".into(),
             ),
             Alcance::Inativa => r(
-                Nivel::Baixo,
-                format!("A zona {zona} não tem interface nem origem: hoje não tem efeito."),
+                if tamanho_faixa(porta) > 1000 { Nivel::Medio } else { Nivel::Baixo },
+                format!("A zona {zona} não tem interface nem origem: hoje não tem efeito. A regra fica guardada e passa a valer se uma placa de rede ou origem for posta nessa zona depois."),
             ),
         },
         Mudanca::AbrirServico { zona, servico, .. } => {

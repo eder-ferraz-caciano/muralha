@@ -163,6 +163,11 @@ fn mostrar_detalhe(ui: &mut Ui, usb: &EstadoUsb) {
     t.btnUsbUmaVez.set_enabled(ui, d.politica != Politica::Permitir);
     t.btnUsbSempre.set_enabled(ui, !(d.politica == Politica::Permitir && d.na_lista));
     t.btnUsbBloquear.set_enabled(ui, d.politica == Politica::Permitir);
+    // Dicas que explicam por que um botão está desligado
+    let permitido = d.politica == Politica::Permitir;
+    t.btnUsbUmaVez.set_hint(ui, if permitido { "Já está permitido" } else { "Permite até ele ser desligado ou o PC reiniciar" });
+    t.btnUsbSempre.set_hint(ui, if permitido && d.na_lista { "Já está permitido sempre" } else { "Permite e lembra deste dispositivo nas próximas vezes" });
+    t.btnUsbBloquear.set_hint(ui, if permitido { "Bloqueia o dispositivo (com confirmação)" } else { "Já está bloqueado" });
 }
 
 // Como ligar o USBGuard: só os comandos do que ainda falta neste PC

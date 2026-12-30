@@ -118,7 +118,7 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
                 });
             if coberta && !fecha_internet {
                 return Err(format!(
-                    "A porta {} já está liberada para a rede de casa (zona {zona}).",
+                    "A porta {} já está liberada para a rede de casa (zona {zona}), por ela mesma ou por uma faixa que a contém.",
                     porta.texto()
                 ));
             }

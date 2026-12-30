@@ -498,7 +498,7 @@ pub fn mostrar(ui: &mut Ui) {
     let pior = todos.iter().map(|a| a.nivel).min();
     let (titulo, texto, estilo) = match pior {
         _ if examinando && n_repos == 0 => ("Examinando…", "Lendo os repositórios e o que roda sozinho. Nada é executado.", BannerStyle::Default),
-        Some(Nivel::Critico) => ("Perigo", "Há um aviso CRÍTICO. Veja a evidência nas abas abaixo (os mais graves ficam no topo de cada lista).", BannerStyle::Danger),
+        Some(Nivel::Critico) => ("Perigo", "Há avisos CRÍTICOS. Veja a evidência nas abas abaixo (os mais graves ficam no topo de cada lista).", BannerStyle::Danger),
         Some(Nivel::Alto) => ("Atenção", "Há avisos ALTOS. Leia a evidência nas abas abaixo antes de instalar ou abrir esses projetos.", BannerStyle::Warning),
         Some(Nivel::Medio) => ("Alguns pontos para conferir", "Nada grave, mas há itens que vale a pena olhar.", BannerStyle::Warning),
         _ => ("Nada suspeito", "Nada médio ou pior nos repositórios, no que roda sozinho e nas verificações feitas.", BannerStyle::Success),

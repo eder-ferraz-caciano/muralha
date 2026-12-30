@@ -54,6 +54,13 @@ pub fn aplicavel(estado: &Estado, m: &Mudanca) -> Result<(), String> {
                         porta.texto()
                     ));
                 }
+                // Já liberada por um serviço da zona (ex.: 22/tcp com o serviço ssh): abrir não muda nada
+                if abrir
+                    && let Some(z) = estado.zona(zona)
+                    && let Some(s) = z.runtime.servicos.iter().find(|s| crate::modulos::presets::presets::portas_do_servico(s).iter().any(|p| p == porta))
+                {
+                    return Err(format!("A porta {} já está liberada na zona {zona} pelo serviço {s} ({nome}).", porta.texto()));
+                }
                 // Já liberada por uma faixa maior (ex.: 1025-65535): abrir não muda nada
                 if abrir
                     && let Some(f) = c.portas.iter().find(|f| *f != porta && crate::modulos::presets::presets::cobre(f, porta))
