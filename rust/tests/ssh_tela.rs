@@ -51,7 +51,8 @@ fn ssh_na_simulacao() {
     h.settle();
     h.ui.click(p.btnConfirmar.id());
     esperar(&mut h, 1.0);
-    assert!(!s.chkSshBoot.checked(&h.ui), "a caixa ficou marcada depois de aplicar");
+    // Ligado e no boot: a caixa já vem marcada, para Desligar também tirar do boot
+    assert!(s.chkSshBoot.checked(&h.ui), "com SSH ligado no boot, a caixa deveria vir marcada");
     s.chkSshBoot.set_checked(&mut h.ui, false);
     h.ui.click(s.btnSshLigar.id());
     h.settle();
@@ -60,12 +61,21 @@ fn ssh_na_simulacao() {
     h.ui.click(p.btnConfirmar.id());
     esperar(&mut h, 1.0);
     assert!(s.lblSshEstado.text(&h.ui).contains("LIGA SOZINHO"), "{}", s.lblSshEstado.text(&h.ui));
+    // Saída direta para "desligado mas liga no boot": o botão aparece
+    assert!(s.btnSshBoot.visible(&h.ui));
     // Ligar de novo (já liga no boot) não diz "só até reiniciar"
     h.ui.click(s.btnSshLigar.id());
     h.settle();
     assert!(!p.mdConfDetalhe.text(&h.ui).contains("só até reiniciar"), "{}", p.mdConfDetalhe.text(&h.ui));
     h.ui.click(p.btnCancelar.id());
     h.settle();
+    h.ui.click(s.btnSshBoot.id());
+    h.settle();
+    h.ui.click(p.btnConfirmar.id());
+    esperar(&mut h, 1.0);
+    let e = conexao::ultimo().unwrap().ssh;
+    assert!(!e.ativo && !e.no_boot, "deveria ter saído do boot sem ligar");
+    assert!(!s.btnSshBoot.visible(&h.ui));
     // Trocar de seção cancela uma confirmação aberta
     h.ui.click(s.btnSshLigar.id());
     h.settle();

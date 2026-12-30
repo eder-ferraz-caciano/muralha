@@ -76,8 +76,8 @@ fn escolhido<'a>(ui: &Ui, usb: &'a EstadoUsb) -> Option<&'a Dispositivo> {
 // A linha da lista: marca, nome e o que diz ser
 fn linha(d: &Dispositivo) -> String {
     let marca = match d.politica {
-        Politica::Permitir => "●",
-        _ => "○",
+        Politica::Permitir => "✓",
+        _ => "✖",
     };
     let nome = if d.nome.is_empty() { d.codigo.as_str() } else { d.nome.as_str() };
     format!("{marca} {nome} · {} · {}", d.tipo(), d.politica.nome())
@@ -157,21 +157,48 @@ fn mostrar_detalhe(ui: &mut Ui, usb: &EstadoUsb) {
         texto += "\n▲▲ **Atenção:** um pendrive que também diz ser teclado é o golpe \"BadUSB\": ele pode digitar comandos sozinho.\n";
     }
     if d.entrada_confiavel() && d.politica == Politica::Permitir {
-        texto += "\n● Este é um teclado/mouse. Bloquear pede confirmação forte e se desfaz sozinho em 60 s, a não ser que você clique em \"Manter bloqueado\" (com outro teclado ou mouse).\n";
+        texto += "\n• Este é um teclado/mouse. Bloquear pede confirmação forte e se desfaz sozinho em 60 s, a não ser que você clique em \"Manter bloqueado\" (com outro teclado ou mouse).\n";
     }
     t.mdUsb.set_text(ui, texto);
     t.btnUsbUmaVez.set_enabled(ui, d.politica != Politica::Permitir);
     t.btnUsbSempre.set_enabled(ui, !(d.politica == Politica::Permitir && d.na_lista));
     t.btnUsbBloquear.set_enabled(ui, d.politica == Politica::Permitir);
+    // Dicas que explicam por que um botão está desligado
+    let permitido = d.politica == Politica::Permitir;
+    t.btnUsbUmaVez.set_hint(ui, if permitido { "Já está permitido" } else { "Permite até ele ser desligado ou o PC reiniciar" });
+    t.btnUsbSempre.set_hint(ui, if permitido && d.na_lista { "Já está permitido sempre" } else { "Permite e lembra deste dispositivo nas próximas vezes" });
+    t.btnUsbBloquear.set_hint(ui, if permitido { "Bloqueia o dispositivo (com confirmação)" } else { "Já está bloqueado" });
 }
 
-// Como instalar o USBGuard (comandos para o usuário rodar)
-fn instalar() -> &'static str {
-    "O Muralha controla o USB pelo **USBGuard**, o serviço do próprio Fedora. Ele não está ligado neste PC.\n\n\
-Rode num terminal (pede a sua senha):\n\n\
-```\nsudo dnf install usbguard usbguard-dbus\nsudo sh -c 'usbguard generate-policy > /etc/usbguard/rules.conf'\nsudo systemctl enable --now usbguard usbguard-dbus\n```\n\n\
-O segundo comando libera **tudo o que está ligado agora** (o seu teclado e mouse). Dispositivo novo entra bloqueado até você permitir aqui.\n\n\
-Depois, clique em **Atualizar**."
+// Como ligar o USBGuard: só os comandos do que ainda falta neste PC
+fn instalar() -> String {
+    let existe = |nomes: &[&str]| nomes.iter().any(|n| ["/usr/sbin", "/usr/bin"].iter().any(|d| std::path::Path::new(d).join(n).exists()));
+    let daemon = existe(&["usbguard-daemon"]);
+    let dbus = existe(&["usbguard-dbus"]);
+    let politica = std::path::Path::new("/etc/usbguard/rules.conf").metadata().is_ok_and(|m| m.len() > 0);
+    let faltam: Vec<&str> = [(!daemon, "usbguard"), (!dbus, "usbguard-dbus")].into_iter().filter(|(f, _)| *f).map(|(_, n)| n).collect();
+    let mut cmds = Vec::new();
+    if !faltam.is_empty() {
+        cmds.push(format!("sudo dnf install {}", faltam.join(" ")));
+    }
+    if !politica {
+        cmds.push("sudo sh -c 'usbguard generate-policy > /etc/usbguard/rules.conf'".to_string());
+    }
+    cmds.push("sudo systemctl enable --now usbguard usbguard-dbus".to_string());
+    let situacao = match (daemon, dbus) {
+        (true, true) => "O USBGuard está instalado, mas não está ligado.",
+        (true, false) => "O USBGuard está instalado, mas falta o **usbguard-dbus**, que o Muralha usa para conversar com ele.",
+        _ => "O USBGuard não está instalado neste PC.",
+    };
+    let aviso = if politica {
+        ""
+    } else {
+        "\n\nO comando `generate-policy` libera **tudo o que está ligado agora** (o seu teclado e mouse). Dispositivo novo entra bloqueado até você permitir aqui."
+    };
+    format!(
+        "O Muralha controla o USB pelo **USBGuard**, o serviço do próprio Fedora. {situacao}\n\nRode num terminal (pede a sua senha):\n\n```\n{}\n```{aviso}\n\nDepois, clique em **Atualizar**.",
+        cmds.join("\n")
+    )
 }
 // #endregion
 
@@ -255,9 +282,15 @@ fn avisar_novo(ui: &mut Ui, d: &Dispositivo) {
         ui,
         format!("USB novo conectado e bloqueado: \"{}\", que diz ser {}.{alerta}", if d.nome.is_empty() { &d.codigo } else { &d.nome }, d.tipo()),
     );
+    // Dispositivo desconhecido: o destaque é deixar bloqueado, não permitir
     p.btnUsbNovoUmaVez.set_text(ui, "Permitir uma vez");
+    p.btnUsbNovoUmaVez.set_style(ui, crate::generated::ButtonStyle::Secondary);
     p.btnUsbNovoSempre.set_visible(ui, true);
-    p.btnUsbNovoBloquear.set_text(ui, "Manter bloqueado");
+    p.btnUsbNovoBloquear.set_text(ui, "Deixar bloqueado");
+    p.btnUsbNovoBloquear.set_style(ui, crate::generated::ButtonStyle::Default);
+    p.btnUsbNovoUmaVez.set_hint(ui, "Libera até ele ser desligado (pede confirmação)");
+    p.btnUsbNovoSempre.set_hint(ui, "Libera e lembra deste dispositivo (pede confirmação)");
+    p.btnUsbNovoBloquear.set_hint(ui, "Fecha o aviso; o dispositivo continua bloqueado");
     p.pnlUsbNovo.set_visible(ui, true);
 }
 
@@ -282,6 +315,9 @@ pub fn responder_aviso(ui: &mut Ui, para: Option<(Politica, bool)>) {
     }
     let id = AVISO.with(|a| a.replace(None));
     fechar_faixa(ui);
+    if para.is_none() {
+        avisos::sucesso(ui, "Continua bloqueado", "O dispositivo segue bloqueado. Dá para permitir depois na seção USB.");
+    }
     let (Some(id), Some((politica, permanente)), Some(estado)) = (id, para, conexao::ultimo()) else {
         return;
     };
@@ -359,8 +395,12 @@ pub fn depois_de_aplicar(ui: &mut Ui, antes: &Estado, lote: &[Mudanca], registro
         AVISO_GUARDADO.with(|g| g.set(Some(id)));
     }
     p.btnUsbNovoUmaVez.set_text(ui, "Manter bloqueado");
+    p.btnUsbNovoUmaVez.set_style(ui, crate::generated::ButtonStyle::Default);
     p.btnUsbNovoSempre.set_visible(ui, false);
     p.btnUsbNovoBloquear.set_text(ui, "Desfazer agora");
+    p.btnUsbNovoBloquear.set_style(ui, crate::generated::ButtonStyle::Secondary);
+    p.btnUsbNovoUmaVez.set_hint(ui, "Fica como está: o dispositivo segue bloqueado");
+    p.btnUsbNovoBloquear.set_hint(ui, "Volta a liberar o dispositivo agora");
     mostrar_volta(ui, PRAZO_VOLTA);
     p.pnlUsbNovo.set_visible(ui, true);
     p.tmrVoltaUsb.set_enabled(ui, true);

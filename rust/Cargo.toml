@@ -29,6 +29,8 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 # Vigia: hash dos arquivos e consulta opcional ao OSV (HTTPS com rustls)
 sha2 = "0.10"
 ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
+rmcp = { version = "3.17.1", default-features = false, features = ["server", "transport-io"] }
+tokio = { version = "1.55.1", features = ["rt", "io-std"] }
 
 [features]
 # Ligada pela IDE ao executar: o canal cifrado com a IDE (inspetor, hot reload,

@@ -26,6 +26,9 @@ pub trait Firewall: Send {
 // #region Lote
 // Aplica um lote na ordem; se uma falha, desfaz as que já foram e devolve o erro
 pub fn aplicar_lote(firewall: &mut dyn Firewall, lote: &[Mudanca]) -> Result<(), String> {
+    if crate::compartilhado::conexao::e_somente_leitura() {
+        return Err("Este processo é só de leitura (servidor MCP): nada é aplicado por aqui.".into());
+    }
     for (i, mudanca) in lote.iter().enumerate() {
         if let Err(erro) = firewall.aplicar(mudanca) {
             let mut desfeitas = 0;

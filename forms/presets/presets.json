@@ -22,7 +22,7 @@
             "align": "top",
             "height": 20,
             "style": "caption",
-            "text": "Receitas seguras"
+            "text": "Presets (receitas seguras)"
           },
           {
             "class": "ListBox",
@@ -99,6 +99,7 @@
                 "width": 190,
                 "text": "Revisar e aplicar",
                 "icon": "material:fact_check",
+                "hint": "Escolha um preset que ainda tenha algo a fazer; abre a confirmação",
                 "on_click": "btnAplicarPreset_click"
               }
             ]

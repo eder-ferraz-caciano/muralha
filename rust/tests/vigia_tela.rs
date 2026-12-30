@@ -64,6 +64,13 @@ fn vigia_na_simulacao() {
     t.chkVigiaEntendi.set_checked(&mut h.ui, true);
     h.settle();
     assert!(t.btnDesativar.enabled(&h.ui));
+    // Primeiro clique só pede confirmação; nada é desativado ainda
+    h.ui.click(t.btnDesativar.id());
+    h.settle();
+    assert_eq!(t.btnDesativar.text(&h.ui), "Confirmar");
+    assert!(t.lstDesativados.items(&h.ui).is_empty());
+    std::thread::sleep(std::time::Duration::from_millis(600));
+    // Confirmar com clique duplo: desativa uma vez só
     h.ui.click(t.btnDesativar.id());
     h.ui.click(t.btnDesativar.id());
     esperar(&mut h, 1.0);

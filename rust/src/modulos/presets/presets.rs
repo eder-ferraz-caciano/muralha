@@ -103,9 +103,17 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
     match id {
         "porta-dev-casa" => {
             let zona = casa()?;
-            let porta = ler_porta(porta, "tcp")?;
+            // Este preset é só TCP: "8080/udp" ganha uma explicação clara
+            if porta.trim().to_lowercase().ends_with("/udp") {
+                return Err("Este preset abre só portas TCP (o normal para servidores de desenvolvimento). Para UDP, use Ações → Abrir porta.".into());
+            }
+            let porta = ler_porta(porta.trim().trim_end_matches("/tcp").trim_end_matches("/TCP"), "tcp")?;
             let z = estado.zona(&zona).ok_or("zona sumiu")?;
-            let coberta = z.runtime.portas.iter().any(|p| cobre(p, &porta));
+            // Quem já libera a porta: ela mesma, uma faixa ou um serviço da zona (como em Ações)
+            let por_faixa = z.runtime.portas.iter().find(|p| cobre(p, &porta)).map(|p| if *p == porta { "por ela mesma".to_string() } else { format!("pela faixa {}", p.texto()) });
+            let por_servico = z.runtime.servicos.iter().find(|s| portas_do_servico(s).iter().any(|p| cobre(p, &porta))).map(|s| format!("pelo serviço {s}"));
+            let quem = por_faixa.or(por_servico);
+            let coberta = quem.is_some();
             let fecha_internet = zonas_da_internet(estado)
                 .iter()
                 .any(|zi| {
@@ -114,8 +122,9 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
                 });
             if coberta && !fecha_internet {
                 return Err(format!(
-                    "A porta {} já está liberada para a rede de casa (zona {zona}).",
-                    porta.texto()
+                    "A porta {} já está liberada para a rede de casa (zona {zona}) {}.",
+                    porta.texto(),
+                    quem.unwrap_or_default()
                 ));
             }
             // A mesma porta aberta para a internet é fechada lá (porta solta ou serviço que a usa)
@@ -148,21 +157,19 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
         "ssh-so-casa" => {
             tirar_zonas_que_aceitam_tudo(estado, &mut lote);
             for z in zonas_da_internet(estado) {
-                if z.runtime.servicos.iter().any(|s| s == "ssh") {
+                if let Some(c) = onde_esta(z.runtime.servicos.iter().any(|s| s == "ssh"), z.permanente.servicos.iter().any(|s| s == "ssh")) {
                     lote.push(Mudanca::FecharServico {
                         zona: z.nome.clone(),
                         servico: "ssh".into(),
-                        camada,
+                        camada: c,
                     });
                 }
                 // A porta 22 aberta direto (ou numa faixa que a cobre) também leva ao SSH
                 let p22 = crate::modulos::firewall::modelo::Porta::nova("22", "tcp");
-                for p in z.runtime.portas.iter().filter(|p| cobre(p, &p22)) {
-                    lote.push(Mudanca::FecharPorta {
-                        zona: z.nome.clone(),
-                        porta: p.clone(),
-                        camada,
-                    });
+                for p in portas_das_camadas(z).into_iter().filter(|p| cobre(p, &p22)) {
+                    if let Some(c) = onde_esta(z.runtime.portas.contains(&p), z.permanente.portas.contains(&p)) {
+                        lote.push(Mudanca::FecharPorta { zona: z.nome.clone(), porta: p, camada: c });
+                    }
                 }
             }
             let zona = casa()?;
@@ -184,21 +191,20 @@ pub fn montar(id: &str, estado: &Estado, porta: &str) -> Result<Vec<Mudanca>, St
                     lote.extend(tirar);
                     continue;
                 }
-                for servico in &z.runtime.servicos {
-                    if !explicar_servico(servico).1 {
-                        lote.push(Mudanca::FecharServico {
-                            zona: z.nome.clone(),
-                            servico: servico.clone(),
-                            camada,
-                        });
+                // Agora e permanente: o que só está no permanente volta ao reiniciar
+                let mut servicos: Vec<String> = z.runtime.servicos.clone();
+                servicos.extend(z.permanente.servicos.iter().filter(|s| !z.runtime.servicos.contains(s)).cloned());
+                for servico in servicos {
+                    if !explicar_servico(&servico).1
+                        && let Some(c) = onde_esta(z.runtime.servicos.contains(&servico), z.permanente.servicos.contains(&servico))
+                    {
+                        lote.push(Mudanca::FecharServico { zona: z.nome.clone(), servico, camada: c });
                     }
                 }
-                for porta in &z.runtime.portas {
-                    lote.push(Mudanca::FecharPorta {
-                        zona: z.nome.clone(),
-                        porta: porta.clone(),
-                        camada,
-                    });
+                for porta in portas_das_camadas(z) {
+                    if let Some(c) = onde_esta(z.runtime.portas.contains(&porta), z.permanente.portas.contains(&porta)) {
+                        lote.push(Mudanca::FecharPorta { zona: z.nome.clone(), porta, camada: c });
+                    }
                 }
             }
             tirar_zonas_que_aceitam_tudo(estado, &mut lote);
@@ -293,6 +299,23 @@ pub fn tirar_origens_publicas(estado: &Estado, z: &crate::modulos::firewall::mod
 }
 
 // As portas TCP/UDP dos serviços mais comuns do firewalld (para achar quem expõe a porta)
+// Em que camada algo está (None se em nenhuma)
+fn onde_esta(agora: bool, permanente: bool) -> Option<Camada> {
+    match (agora, permanente) {
+        (true, true) => Some(Camada::Ambas),
+        (true, false) => Some(Camada::Runtime),
+        (false, true) => Some(Camada::Permanente),
+        _ => None,
+    }
+}
+
+// As portas da zona nas duas camadas, sem repetir
+fn portas_das_camadas(z: &crate::modulos::firewall::modelo::Zona) -> Vec<crate::modulos::firewall::modelo::Porta> {
+    let mut v = z.runtime.portas.clone();
+    v.extend(z.permanente.portas.iter().filter(|p| !z.runtime.portas.contains(p)).cloned());
+    v
+}
+
 pub fn portas_do_servico(servico: &str) -> Vec<crate::modulos::firewall::modelo::Porta> {
     use crate::modulos::firewall::modelo::Porta;
     let t = |p: &str| Porta::nova(p, "tcp");

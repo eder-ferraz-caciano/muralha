@@ -242,6 +242,7 @@
                     "style": "secondary",
                     "icon": "material:troubleshoot",
                     "text": "Inspecionar antes de instalar",
+                    "hint": "Lê a pasta de um projeto baixado e aponta scripts e dependências suspeitas, sem rodar nada",
                     "margins": [
                       8,
                       18,
@@ -276,7 +277,8 @@
                     "name": "swtInternet",
                     "align": "bottom",
                     "height": 32,
-                    "text": "Consultas na internet: OSV (só nome e versão dos pacotes) e checksum oficial do Gradle",
+                    "text": "Consultar a internet (OSV e checksum do Gradle)",
+                    "hint": "Envia só o nome e a versão dos pacotes ao OSV e baixa o checksum oficial do Gradle",
                     "on_change": "swtInternet_change"
                   },
                   {
@@ -303,7 +305,7 @@
                         "class": "Edit",
                         "name": "edtPastas",
                         "align": "client",
-                        "label": "Pastas vigiadas (separe com ;)",
+                        "label": "Pastas vigiadas (separe com ; ou ,)",
                         "placeholder": "~/Documentos/GitHub"
                       }
                     ]
@@ -466,6 +468,7 @@
                         "style": "secondary",
                         "icon": "material:undo",
                         "text": "Reativar",
+                        "hint": "Escolha um item desativado para religá-lo",
                         "on_click": "btnReativar_click"
                       },
                       {

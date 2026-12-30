@@ -9,7 +9,7 @@ use crate::generated::FrmPrincipal;
 
 // #region Estado
 /// Título e descrição de cada seção, na ordem do trilho.
-pub const SECOES: [(&str, &str); 10] = [
+pub const SECOES: [(&str, &str); 11] = [
     ("Saúde", "O que está exposto à internet e o que só a rede de casa alcança"),
     ("Zonas", "Cada zona, quem está nela e o que libera (agora e permanente)"),
     ("Ações", "Abrir ou fechar portas e serviços, mover interfaces e origens, pânico e recarga"),
@@ -19,6 +19,7 @@ pub const SECOES: [(&str, &str); 10] = [
     ("USB", "Dispositivos USB: permitir uma vez, sempre ou bloquear (pelo USBGuard)"),
     ("SSH", "Acesso remoto ao terminal: estado real, quem alcança e ligar/desligar"),
     ("Vigia", "Repositórios e dependências suspeitos, o que roda sozinho, integridade e antivírus"),
+    ("Assistente", "Servidor MCP: um assistente de IA lê o Muralha e só propõe mudanças; você aprova aqui"),
     ("Proteção", "A nota geral do PC e o que melhorar, com ação de 1 clique e desfazer"),
 ];
 
@@ -55,6 +56,8 @@ impl FrmPrincipal {
             self.data.janela_avisada = true;
             janela::janela_abriu();
         }
+        // A seção aberta fica sempre visível no menu (a janela pode ter encolhido ou a faixa do USB aberto)
+        menu_mostra_secao(ui);
         if confirmacao::aberta() {
             confirmacao::centralizar(ui);
         }
@@ -62,6 +65,14 @@ impl FrmPrincipal {
     // Confere se chegou USB novo
     pub fn tmrUsb_timer(&mut self, ui: &mut Ui, _sender: crate::generated::Timer) {
         crate::generated::usb_usb::conferir(ui);
+        crate::generated::mcp_mcp::conferir_interruptor(ui);
+        // Proposta nova do assistente: avisa uma vez, em qualquer seção
+        static VISTAS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(usize::MAX);
+        let agora = crate::generated::mcp_mcp::pendentes();
+        let antes = VISTAS.swap(agora, std::sync::atomic::Ordering::SeqCst);
+        if antes != usize::MAX && agora > antes {
+            crate::compartilhado::avisos::sucesso(ui, "Proposta do assistente", "Veja em \"Assistente\": nada é aplicado sem você.");
+        }
     }
 
     // Um segundo da volta automática do teclado/mouse
@@ -139,6 +150,22 @@ impl FrmPrincipal {
 }
 
 // Volta à seção pelo índice (usado pelos testes e pelas fotos)
+// Rola o menu lateral até a seção escolhida, se ela estiver fora da vista
+pub fn menu_mostra_secao(ui: &mut Ui) {
+    let Some(p) = FrmPrincipal::components(ui) else {
+        return;
+    };
+    let i = p.navSecoes.item_index(ui).max(0) as f64;
+    let altura_item = p.navSecoes.height(ui) / SECOES.len() as f64;
+    let (topo, base) = (i * altura_item, (i + 1.0) * altura_item);
+    let (pos, vista) = (p.scrSecoes.scroll_position(ui), p.scrSecoes.height(ui));
+    if topo < pos {
+        p.scrSecoes.set_scroll_position(ui, topo);
+    } else if base > pos + vista {
+        p.scrSecoes.set_scroll_position(ui, base - vista);
+    }
+}
+
 pub fn ir_para(ui: &mut Ui, indice: i64) {
     if let Some(p) = FrmPrincipal::components(ui) {
         if confirmacao::aberta() {
@@ -150,4 +177,5 @@ pub fn ir_para(ui: &mut Ui, indice: i64) {
         p.lblTitulo.set_text(ui, titulo);
         p.lblDescricao.set_text(ui, descricao);
     }
+    menu_mostra_secao(ui);
 }

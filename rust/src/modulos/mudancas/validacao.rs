@@ -10,6 +10,9 @@ pub const PROTOCOLOS: [&str; 4] = ["tcp", "udp", "sctp", "dccp"];
 
 // Lê `8080` ou `3000-3010` com o protocolo; recusa o resto
 pub fn ler_porta(texto: &str, protocolo: &str) -> Result<Porta, String> {
+    // "8080/TCP" vale como "8080/tcp"
+    let protocolo_min = protocolo.trim().to_ascii_lowercase();
+    let protocolo = protocolo_min.as_str();
     let texto = texto.trim();
     let texto = if texto.chars().count() > 20 {
         return Err(
@@ -20,9 +23,9 @@ pub fn ler_porta(texto: &str, protocolo: &str) -> Result<Porta, String> {
     };
     if !PROTOCOLOS.contains(&protocolo) {
         return Err(if protocolo.trim().is_empty() {
-            "Depois da barra, escreva o protocolo: tcp ou udp (ex.: 22/tcp).".to_string()
+            "Depois da barra, escreva o protocolo: tcp, udp, sctp ou dccp (ex.: 22/tcp).".to_string()
         } else {
-            format!("Protocolo inválido: \"{protocolo}\". Use tcp ou udp.")
+            format!("Protocolo inválido: \"{protocolo}\". Use tcp, udp, sctp ou dccp.")
         });
     }
     let numero = |t: &str| -> Result<u16, String> {

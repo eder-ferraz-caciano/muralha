@@ -20,7 +20,7 @@
             "class": "Panel",
             "name": "pnlSshBotoes",
             "align": "right",
-            "width": 470,
+            "width": 560,
             "children": [
               {
                 "class": "Button",
@@ -37,6 +37,24 @@
                   0
                 ],
                 "on_click": "btnSshCasa_click"
+              },
+              {
+                "class": "Button",
+                "name": "btnSshBoot",
+                "align": "right",
+                "width": 180,
+                "style": "secondary",
+                "icon": "material:block",
+                "text": "Não ligar ao iniciar",
+                "visible": false,
+                "hint": "Tira o SSH do início do PC (continua desligado agora)",
+                "margins": [
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                "on_click": "btnSshBoot_click"
               },
               {
                 "class": "Button",

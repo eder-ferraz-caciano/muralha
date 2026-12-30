@@ -29,3 +29,6 @@ pub mod protecao;
 
 /// Vigia: repositórios e dependências, execução automática, integridade, ClamAV.
 pub mod vigia;
+
+/// Servidor MCP: leitura para um assistente de IA e propostas que o dono aprova na tela.
+pub mod mcp;

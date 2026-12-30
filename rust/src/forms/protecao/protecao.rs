@@ -62,7 +62,7 @@ impl FrmProtecao {
                 t.lblAtualizacoes.set_text(
                     ui,
                     match r {
-                        Ok(0) => "● Tudo em dia: nenhuma atualização pendente.".to_string(),
+                        Ok(0) => "✓ Tudo em dia: nenhuma atualização pendente.".to_string(),
                         Ok(1) => "▲ 1 atualização pendente. Instale pelo Software.".to_string(),
                         Ok(n) => format!("▲ {n} atualizações pendentes. Instale pelo Software: elas corrigem falhas de segurança."),
                         Err(e) => format!("✖ {e}"),
@@ -120,9 +120,9 @@ fn escolhido<'a>(ui: &Ui, itens: &'a [Item]) -> Option<&'a Item> {
 // Sim / não / desconhecido
 fn talvez(v: Option<bool>, sim: &str, nao: &str) -> String {
     match v {
-        Some(true) => format!("● {sim}"),
-        Some(false) => format!("▲ {nao}"),
-        None => "○ não deu para saber".into(),
+        Some(true) => format!("✓ {sim}"),
+        Some(false) => format!("✖ {nao}"),
+        None => "– não deu para saber".into(),
     }
 }
 
@@ -178,8 +178,8 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             talvez(p.secure_boot, "ligado", "desligado"),
             talvez(p.disco_cripto, "criptografado", "SEM criptografia"),
             talvez(p.bloqueio_tela, "ligado", "desligado"),
-            if estado.ssh.ativo { "▲ ligado" } else { "● desligado" },
-            if estado.usb.disponivel { "● controlado pelo USBGuard" } else { "○ sem controle (USBGuard não instalado)" },
+            if estado.ssh.ativo { "● ligado (MÉDIO: veja \"O que melhorar\")" } else { "✓ desligado" },
+            if estado.usb.disponivel { "✓ controlado pelo USBGuard" } else { "– sem controle (USBGuard não instalado)" },
         ),
     );
 
@@ -192,13 +192,13 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             e.protocolo,
             md(&e.processo),
             if e.so_local {
-                "○ só deste PC"
+                "só deste PC"
             } else if estado.panico {
-                "○ cortado pelo modo pânico"
+                "cortado pelo modo pânico"
             } else if crate::modulos::protecao::nota::internet_alcanca(estado, e.porta, &e.protocolo) {
                 "▲ a INTERNET alcança"
             } else {
-                "● aceita da rede (o firewall decide quem chega)"
+                "aceita da rede (o firewall decide quem chega)"
             }
         );
     }
@@ -220,17 +220,19 @@ fn mostrar_item(ui: &mut Ui, itens: &[Item]) {
                 Some((rotulo, _)) => {
                     t.btnFazerItem.set_enabled(ui, true);
                     t.btnFazerItem.set_text(ui, rotulo.as_str());
+                    t.btnFazerItem.set_hint(ui, "Abre a confirmação com o texto exato e o risco");
                     t.lblItemDica.set_text(ui, "Abre a confirmação com o texto exato e o risco; tem desfazer no Histórico.");
                 }
                 None => {
                     t.btnFazerItem.set_enabled(ui, false);
                     t.btnFazerItem.set_text(ui, "Fazer agora");
+                    t.btnFazerItem.set_hint(ui, "Este ponto não tem ação automática: siga a explicação acima");
                     t.lblItemDica.set_text(ui, "Este ponto não tem ação automática segura: siga a explicação acima.");
                 }
             }
         }
         None => {
-            t.mdItem.set_text(ui, "● Nada a melhorar agora.");
+            t.mdItem.set_text(ui, "✓ Nada a melhorar agora.");
             t.btnFazerItem.set_enabled(ui, false);
             t.lblItemDica.set_text(ui, "");
         }

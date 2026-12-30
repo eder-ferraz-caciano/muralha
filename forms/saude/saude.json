@@ -41,7 +41,7 @@
             "trend": "",
             "decimals": 0,
             "higher_is_better": false,
-            "subtitle": "fora DHCPv6 e mDNS, que são locais"
+            "subtitle": "além de DHCPv6 e mDNS (locais, sempre listados ao lado)"
           },
           {
             "class": "KpiCard",
@@ -59,7 +59,7 @@
           {
             "class": "KpiCard",
             "name": "kpiAlertas",
-            "title": "Pontos de atenção",
+            "title": "Pontos de atenção no firewall",
             "value": 0,
             "previous": 0,
             "prefix": "",

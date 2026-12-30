@@ -24,6 +24,7 @@
             "height": 36,
             "icon": "material:manage_search",
             "text": "Ler o registro",
+            "hint": "Lê as tentativas bloqueadas das últimas 24 horas",
             "on_click": "btnLerJournal_click"
           },
           {
@@ -92,7 +93,7 @@
             "align": "client",
             "icon": "material:shield",
             "title": "Nada lido ainda",
-            "text": "Clique em \"Ler o registro\". Com o registro desligado, não há tentativas para mostrar."
+            "text": "Clique em \"Ler o registro\" para ver as tentativas bloqueadas."
           },
           {
             "class": "Markdown",

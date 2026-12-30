@@ -6,6 +6,17 @@ use crate::modulos::mudancas::mudanca::Mudanca;
 
 // #region Conferência
 // As camadas que a mudança toca
+// As portas que um serviço da zona libera (inclui os locais, que a Proteção não conta como exposição)
+fn portas_liberadas_pelo_servico(servico: &str) -> Vec<crate::modulos::firewall::modelo::Porta> {
+    use crate::modulos::firewall::modelo::Porta;
+    match servico {
+        "mdns" => vec![Porta::nova("5353", "udp")],
+        "dhcpv6-client" => vec![Porta::nova("546", "udp")],
+        "samba-client" => vec![Porta::nova("137", "udp"), Porta::nova("138", "udp")],
+        s => crate::modulos::presets::presets::portas_do_servico(s),
+    }
+}
+
 fn camadas<'a>(
     estado: &'a Estado,
     zona: &str,
@@ -46,18 +57,43 @@ pub fn aplicavel(estado: &Estado, m: &Mudanca) -> Result<(), String> {
         } => {
             zona_existe(zona)?;
             let abrir = matches!(m, Mudanca::AbrirPorta { .. });
-            for (nome, c) in camadas(estado, zona, *camada) {
+            // Todas as camadas escolhidas em que a condição vale ("agora e permanente"), não só a primeira
+            let onde = |cond: &dyn Fn(&ConfigZona) -> bool| -> String {
+                camadas(estado, zona, *camada).into_iter().filter(|(_, c)| cond(c)).map(|(n, _)| n).collect::<Vec<_>>().join(" e ")
+            };
+            for (_, c) in camadas(estado, zona, *camada) {
                 let tem = c.portas.contains(porta);
                 if abrir && tem {
                     return Err(format!(
-                        "A porta {} já está aberta na zona {zona} ({nome}).",
-                        porta.texto()
+                        "A porta {} já está aberta na zona {zona} ({}).",
+                        porta.texto(),
+                        onde(&|c| c.portas.contains(porta))
                     ));
                 }
+                // Já liberada por um serviço da zona (ex.: 22/tcp com o serviço ssh): abrir não muda nada
+                if abrir
+                    && let Some(z) = estado.zona(zona)
+                    && let Some(s) = z.runtime.servicos.iter().find(|s| portas_liberadas_pelo_servico(s).iter().any(|p| p == porta))
+                {
+                    return Err(format!("A porta {} já está liberada na zona {zona} pelo serviço {s} ({}).", porta.texto(), onde(&|c| c.servicos.iter().any(|x| x == s))));
+                }
+                // Já liberada por uma faixa maior (ex.: 1025-65535): abrir não muda nada
+                if abrir
+                    && let Some(f) = c.portas.iter().find(|f| *f != porta && crate::modulos::presets::presets::cobre(f, porta))
+                {
+                    return Err(format!("A porta {} já está liberada na zona {zona} pela faixa {} ({}).", porta.texto(), f.texto(), onde(&|c| c.portas.contains(f))));
+                }
                 if !abrir && !tem {
+                    if let Some(f) = c.portas.iter().find(|f| f.protocolo == porta.protocolo && f.porta.split_once('-').is_some_and(|(a, b)| {
+                        let n = porta.porta.parse::<u32>().unwrap_or(0);
+                        a.parse::<u32>().is_ok_and(|a| a <= n) && b.parse::<u32>().is_ok_and(|b| n <= b)
+                    })) {
+                        return Err(format!("A porta {} está aberta na zona {zona} pela faixa {}; feche ou divida a faixa.", porta.texto(), f.texto()));
+                    }
                     return Err(format!(
-                        "A porta {} já não está aberta na zona {zona} ({nome}).",
-                        porta.texto()
+                        "A porta {} já não está aberta na zona {zona} ({}).",
+                        porta.texto(),
+                        onde(&|c| !c.portas.contains(porta))
                     ));
                 }
             }
@@ -75,17 +111,16 @@ pub fn aplicavel(estado: &Estado, m: &Mudanca) -> Result<(), String> {
         } => {
             zona_existe(zona)?;
             let abrir = matches!(m, Mudanca::AbrirServico { .. });
-            for (nome, c) in camadas(estado, zona, *camada) {
+            let onde = |quer: bool| -> String {
+                camadas(estado, zona, *camada).into_iter().filter(|(_, c)| c.servicos.contains(servico) == quer).map(|(n, _)| n).collect::<Vec<_>>().join(" e ")
+            };
+            for (_, c) in camadas(estado, zona, *camada) {
                 let tem = c.servicos.contains(servico);
                 if abrir && tem {
-                    return Err(format!(
-                        "O serviço {servico} já está liberado na zona {zona} ({nome})."
-                    ));
+                    return Err(format!("O serviço {servico} já está liberado na zona {zona} ({}).", onde(true)));
                 }
                 if !abrir && !tem {
-                    return Err(format!(
-                        "O serviço {servico} já não está na zona {zona} ({nome})."
-                    ));
+                    return Err(format!("O serviço {servico} já não está na zona {zona} ({}).", onde(false)));
                 }
             }
             Ok(())

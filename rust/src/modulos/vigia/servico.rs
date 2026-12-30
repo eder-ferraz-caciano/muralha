@@ -49,6 +49,13 @@ fn exemplo() -> &'static (PathBuf, Raizes) {
     })
 }
 
+// Apaga o cenário de exemplo deste processo (o --mcp chama ao sair)
+pub fn limpar_exemplo_deste_processo() {
+    if EXEMPLO.get().is_some() {
+        let _ = std::fs::remove_dir_all(demo::pasta_simulacao());
+    }
+}
+
 // Apaga cenários de exemplo de execuções que já terminaram
 fn limpar_exemplos_antigos() {
     let Ok(entradas) = std::fs::read_dir(std::env::temp_dir()) else { return };
@@ -64,7 +71,9 @@ fn limpar_exemplos_antigos() {
 
 // Pasta existente (ou o erro em linguagem simples)
 pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
+    // Sem barra no fim (evita "//arquivo" nos caminhos mostrados)
     let t = texto.trim();
+    let t = if t.len() > 1 { t.trim_end_matches('/') } else { t };
     if t.is_empty() {
         return Err("Escreva a pasta.".into());
     }
@@ -75,7 +84,30 @@ pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
     if !p.is_dir() {
         return Err(format!("A pasta \"{}\" não existe.", p.display()));
     }
+    // Sem permissão de leitura, "nada encontrado" seria falsa tranquilidade
+    if std::fs::read_dir(&p).is_err() {
+        return Err(format!("Não tenho permissão para ler a pasta \"{}\": nada foi examinado.", p.display()));
+    }
     Ok(p)
+}
+
+// Dentro de uma pasta do sistema (/usr/lib, /etc/ssh...): não é pasta de projetos nem de arquivos seus
+pub fn do_sistema(c: &std::path::Path) -> bool {
+    let partes: Vec<String> = c.components().skip(1).map(|x| x.as_os_str().to_string_lossy().to_string()).collect();
+    let primeiro = partes.first().map(String::as_str).unwrap_or("");
+    let var_tmp = primeiro == "var" && partes.get(1).is_some_and(|s| s == "tmp");
+    ["usr", "etc", "lib", "lib64", "lib32", "bin", "sbin", "boot", "proc", "sys", "dev", "run", "var"].contains(&primeiro) && !var_tmp
+}
+
+// A raiz, pastas do primeiro nível (/home, /usr...) ou uma que contenha a pessoal: examinar levaria
+// muitos minutos (e olharia outros usuários). Devolve o motivo da recusa
+pub fn grande_demais(p: &std::path::Path) -> Option<String> {
+    let canon = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
+    let escrito: PathBuf = p.components().collect();
+    (canon.components().count() <= 2 || escrito.components().count() <= 2 || do_sistema(&canon) || do_sistema(&escrito) || casa.is_some_and(|c| c.starts_with(&canon))).then(|| {
+        format!("\"{}\" não serve aqui: é a raiz, uma pasta do sistema ou contém a pasta pessoal. Escolha a pasta dos seus projetos (por exemplo ~/Documentos/GitHub).", p.display())
+    })
 }
 
 // Simulação ligada?
@@ -171,6 +203,9 @@ pub fn inspecionar(cfg: &Config, pasta: &str) -> Result<(Vec<Aviso>, Option<Stri
         return Err("Escreva a pasta do projeto que você acabou de baixar.".into());
     }
     let p = conferir_pasta(pasta)?;
+    if let Some(e) = grande_demais(&p) {
+        return Err(e);
+    }
     let mut opcoes = Opcoes { registro_cargo: None, checksums_gradle: None };
     let mut erro = None;
     if cfg.consultas_internet && simulacao() {
@@ -275,6 +310,18 @@ pub fn automatica(cfg: &Config) -> Automatica {
     Automatica { diferencas, total: atual.len(), primeira, desativados }
 }
 
+// Só lê: compara com a fotografia aprovada, sem criar uma (None se ainda não houver aprovada).
+// É o que o MCP usa: um assistente nunca aprova o estado atual sem o dono ver.
+pub fn automatica_leitura(cfg: &Config) -> Option<Automatica> {
+    let amb = ambiente(cfg);
+    let base = if simulacao() { com_memoria(|m| m.base.clone()) } else { autoexec::ler_base() }?;
+    let desativados = if simulacao() { com_memoria(|m| m.desativados.clone()) } else { desativar::ler_lista() };
+    let atual = autoexec::fotografar(&amb.raizes);
+    let chaves: HashSet<&String> = desativados.iter().map(|d| &d.chave).collect();
+    let diferencas = autoexec::diferencas(&base, &atual).into_iter().filter(|d| !chaves.contains(&d.chave)).collect();
+    Some(Automatica { diferencas, total: atual.len(), primeira: false, desativados })
+}
+
 // Grava a fotografia aprovada (memória na simulação)
 fn guardar_base(f: &Foto) {
     if simulacao() {
@@ -298,6 +345,9 @@ pub fn aprovar(d: &Diferenca) -> Result<(), String> {
 
 // Desativa um item (falso na simulação) e guarda como desfazer
 pub fn desativar(d: &Diferenca) -> Result<(), String> {
+    if crate::compartilhado::conexao::e_somente_leitura() {
+        return Err("Este processo é só de leitura (servidor MCP).".into());
+    }
     if d.tipo == Tipo::Removido {
         return Err("Esse item já saiu do PC; aprove para atualizar a fotografia.".into());
     }
@@ -388,10 +438,27 @@ pub fn clamav(pasta: &str) -> Result<Vec<Aviso>, String> {
     if pasta.trim().is_empty() {
         return Err("Escreva a pasta a examinar.".into());
     }
-    let p = conferir_pasta(pasta)?;
+    // Sem "//" no meio do caminho mostrado
+    let p: PathBuf = conferir_pasta(pasta)?.components().collect();
+    // O antivírus aceita /tmp, /media, /mnt ou ~/Downloads; não a raiz, a pessoal inteira, pastas do
+    // sistema de primeiro nível (/usr, /etc) nem as virtuais (/proc, /sys, /dev, /run)
+    let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
+    // Vale para o caminho resolvido e para o escrito (/lib é link para /usr/lib)
+    let recusa = |c: &std::path::Path| {
+        let primeiro = c.components().nth(1).map(|x| x.as_os_str().to_string_lossy().to_string()).unwrap_or_default();
+        ["proc", "sys", "dev", "run"].contains(&primeiro.as_str())
+            || (c.components().count() <= 2 && !["tmp", "media", "mnt", "srv"].contains(&primeiro.as_str()))
+    };
+    if recusa(&canon) || recusa(&p) || do_sistema(&canon) || do_sistema(&p) {
+        return Err(format!("\"{}\" não serve para o antivírus: escolha uma pasta com arquivos seus, como ~/Downloads.", p.display()));
+    }
+    let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
+    if canon == std::path::Path::new("/") || casa.is_some_and(|c| c.starts_with(&canon)) {
+        return Err(format!("\"{}\" é grande demais para o antivírus: escolha uma pasta, como ~/Downloads.", p.display()));
+    }
     if simulacao() {
         std::thread::sleep(std::time::Duration::from_millis(600));
-        return Ok(clamav::interpretar(&format!("{}/fatura.pdf.exe: Win.Trojan.Exemplo-0 FOUND\n", p.display())));
+        return Ok(clamav::interpretar(&format!("{}: Win.Trojan.Exemplo-0 FOUND\n", p.join("fatura.pdf.exe").display())));
     }
     let Some(bin) = clamav::instalado() else {
         return Err(format!("O ClamAV não está instalado. Para instalar, rode no terminal:\n{}", clamav::COMO_INSTALAR));

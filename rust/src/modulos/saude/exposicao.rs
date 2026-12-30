@@ -113,7 +113,7 @@ pub fn explicar_servico(servico: &str) -> (&'static str, bool) {
         ),
         "samba-client" => ("ver pastas compartilhadas de outros PCs", true),
         "ssh" => (
-            "acesso remoto ao terminal deste PC (pede senha ou chave)",
+            "acesso remoto ao terminal deste PC",
             false,
         ),
         "samba" => ("compartilhar pastas deste PC", false),

@@ -55,6 +55,11 @@
       "auto_create": false
     },
     {
+      "name": "frmMcp",
+      "file": "forms/mcp/mcp.json",
+      "auto_create": false
+    },
+    {
       "name": "frmProtecao",
       "file": "forms/protecao/protecao.json",
       "auto_create": false

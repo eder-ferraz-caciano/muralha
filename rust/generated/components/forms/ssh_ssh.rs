@@ -7,6 +7,7 @@ pub struct FrmSsh {
     pub pnlSshTopo: Panel,
     pub pnlSshBotoes: Panel,
     pub btnSshCasa: Button,
+    pub btnSshBoot: Button,
     pub btnSshLigar: Button,
     pub chkSshBoot: CheckBox,
     pub lblSshEstado: Label,
@@ -27,6 +28,7 @@ pub struct FrmSshComponents {
     pub pnlSshTopo: Panel,
     pub pnlSshBotoes: Panel,
     pub btnSshCasa: Button,
+    pub btnSshBoot: Button,
     pub btnSshLigar: Button,
     pub chkSshBoot: CheckBox,
     pub lblSshEstado: Label,
@@ -56,6 +58,7 @@ impl FrmSsh {
             pnlSshTopo: Panel { id: handles::resolve(ui, root, "pnlSshTopo", "Panel", &mut problems) },
             pnlSshBotoes: Panel { id: handles::resolve(ui, root, "pnlSshBotoes", "Panel", &mut problems) },
             btnSshCasa: Button { id: handles::resolve(ui, root, "btnSshCasa", "Button", &mut problems) },
+            btnSshBoot: Button { id: handles::resolve(ui, root, "btnSshBoot", "Button", &mut problems) },
             btnSshLigar: Button { id: handles::resolve(ui, root, "btnSshLigar", "Button", &mut problems) },
             chkSshBoot: CheckBox { id: handles::resolve(ui, root, "chkSshBoot", "CheckBox", &mut problems) },
             lblSshEstado: Label { id: handles::resolve(ui, root, "lblSshEstado", "Label", &mut problems) },
@@ -75,6 +78,7 @@ impl FrmSsh {
             pnlSshTopo: instance.pnlSshTopo,
             pnlSshBotoes: instance.pnlSshBotoes,
             btnSshCasa: instance.btnSshCasa,
+            btnSshBoot: instance.btnSshBoot,
             btnSshLigar: instance.btnSshLigar,
             chkSshBoot: instance.chkSshBoot,
             lblSshEstado: instance.lblSshEstado,
@@ -142,6 +146,7 @@ impl FrmSsh {
     pub fn find_button(&self, name: &str) -> Option<Button> {
         match name {
             "btnSshCasa" => Some(self.btnSshCasa),
+            "btnSshBoot" => Some(self.btnSshBoot),
             "btnSshLigar" => Some(self.btnSshLigar),
             _ => None,
         }

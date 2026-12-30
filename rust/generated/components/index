@@ -8,5 +8,6 @@ frmBloqueios
 frmUsb
 frmSsh
 frmVigia
+frmMcp
 frmProtecao
 theme themes/muralha-escuro.json 1798153051075499631 5123

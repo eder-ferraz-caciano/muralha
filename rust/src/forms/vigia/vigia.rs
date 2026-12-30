@@ -117,13 +117,14 @@ impl FrmVigia {
             match r {
                 Ok((pasta, (avisos, erro))) => {
                     let n = avisos.iter().filter(|a| a.nivel <= Nivel::Medio).count();
-                    tela(|t| t.inspecao = Some((pasta.trim().to_string(), avisos)));
+                    let pior = avisos.iter().map(|a| a.nivel).min().filter(|n| *n <= Nivel::Medio);
+                    tela(|t| t.inspecao = Some((std::path::Path::new(pasta.trim()).components().collect::<std::path::PathBuf>().display().to_string(), avisos)));
                     if let Some(t) = FrmVigia::components(ui) {
                         t.lstRepos.set_item_index(ui, 0);
                         t.lblExame.set_text(ui, match (n, erro) {
                             (_, Some(e)) => format!("Inspeção feita, mas a consulta na internet falhou: {e}"),
                             (0, None) => "Inspeção feita: nada médio ou pior. Ainda assim, leia os scripts antes de instalar.".into(),
-                            (n, None) => format!("Inspeção feita: {} médio ou pior. Leia antes de instalar.", plural(n, "aviso", "avisos")),
+                            (n, None) => format!("Inspeção feita: {}, o pior {}. Leia antes de instalar.", plural(n, "aviso", "avisos"), pior.map(|p| p.nome()).unwrap_or("MÉDIO")),
                         });
                     }
                     mostrar(ui);
@@ -155,12 +156,12 @@ impl FrmVigia {
     pub fn btnPastas_click(&mut self, ui: &mut Ui, _sender: crate::generated::Button) {
         let texto = self.edtPastas.text(ui);
         let inteiro = texto.trim().to_string();
-        let pastas: Vec<String> = if !inteiro.is_empty() && config::expandir(&inteiro).is_dir() { vec![inteiro] } else { texto.split(';').map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).collect() };
+        let pastas: Vec<String> = if !inteiro.is_empty() && config::expandir(&inteiro).is_dir() { vec![inteiro] } else { texto.split([';', ',']).map(|p| p.trim().to_string()).filter(|p| !p.is_empty()).collect() };
         if pastas.is_empty() {
             avisos::erro(ui, "Nenhuma pasta", "Escreva pelo menos uma pasta (por exemplo ~/Documentos/GitHub).");
             return;
         }
-        if let Some(e) = pastas.iter().find_map(|p| servico::conferir_pasta(p).err()) {
+        if let Some(e) = pastas.iter().find_map(|p| servico::conferir_pasta(p).err().or_else(|| servico::grande_demais(&config::expandir(p)))) {
             avisos::erro(ui, "Pasta inválida", &e);
             return;
         }
@@ -234,6 +235,20 @@ impl FrmVigia {
         if !liberado(&d) {
             return;
         }
+        // Dois cliques: o primeiro pede confirmação (desativar muda o que roda sozinho no PC)
+        let pedido = DESATIVAR_PEDIDO.lock().ok().and_then(|g| g.clone());
+        if pedido.as_ref() != Some(&d.chave) {
+            if let Ok(mut g) = DESATIVAR_PEDIDO.lock() {
+                *g = Some(d.chave.clone());
+            }
+            self.btnDesativar.set_text(ui, "Confirmar");
+            avisos::sucesso(ui, "Confirme para desativar", &format!("Clique em \"Confirmar\" para desativar \"{}\". Dá para desfazer em \"Reativar\".", d.item.nome));
+            return;
+        }
+        if let Ok(mut g) = DESATIVAR_PEDIDO.lock() {
+            *g = None;
+        }
+        self.btnDesativar.set_text(ui, "Desativar");
         match servico::desativar(&d) {
             Ok(()) => {
                 tela(|t| { t.sem_selecao = true; t.entendi = None; t.escolhida = Some(None); });
@@ -416,7 +431,7 @@ fn linha_grupo(g: &Grupo) -> String {
     let relevantes = g.avisos.len();
     match servico::pior(&g.avisos).filter(|n| *n <= Nivel::Baixo) {
         Some(n) => format!("{} {} · {} · {}", marca(n), n.nome(), g.rotulo, plural(relevantes, "aviso", "avisos")),
-        None => format!("● Nada encontrado · {}", g.rotulo),
+        None => format!("✓ Nada encontrado · {}", g.rotulo),
     }
 }
 
@@ -484,7 +499,7 @@ pub fn mostrar(ui: &mut Ui) {
     let pior = todos.iter().map(|a| a.nivel).min();
     let (titulo, texto, estilo) = match pior {
         _ if examinando && n_repos == 0 => ("Examinando…", "Lendo os repositórios e o que roda sozinho. Nada é executado.", BannerStyle::Default),
-        Some(Nivel::Critico) => ("Perigo", "Há um aviso CRÍTICO. Veja a evidência nas abas abaixo (os mais graves ficam no topo de cada lista).", BannerStyle::Danger),
+        Some(Nivel::Critico) => ("Perigo", "Há avisos CRÍTICOS. Veja a evidência nas abas abaixo (os mais graves ficam no topo de cada lista).", BannerStyle::Danger),
         Some(Nivel::Alto) => ("Atenção", "Há avisos ALTOS. Leia a evidência nas abas abaixo antes de instalar ou abrir esses projetos.", BannerStyle::Warning),
         Some(Nivel::Medio) => ("Alguns pontos para conferir", "Nada grave, mas há itens que vale a pena olhar.", BannerStyle::Warning),
         _ => ("Nada suspeito", "Nada médio ou pior nos repositórios, no que roda sozinho e nas verificações feitas.", BannerStyle::Success),
@@ -529,7 +544,7 @@ pub fn mostrar(ui: &mut Ui) {
     let texto_int = match &integ {
         None => "Ainda não verificado. O botão roda `rpm -Va` com prioridade baixa e mostra só programas e bibliotecas alterados.".to_string(),
         Some(Err(e)) => format!("✖ {}", md(e)),
-        Some(Ok(v)) if v.is_empty() => format!("● Nenhum programa ou biblioteca do sistema alterado.\n\n_{}_", crate::modulos::vigia::integridade::legenda()),
+        Some(Ok(v)) if v.is_empty() => format!("✓ Nenhum programa ou biblioteca do sistema alterado.\n\n_{}_", crate::modulos::vigia::integridade::legenda()),
         Some(Ok(v)) => {
             let mut s = format!("**{} do que o pacote instalou:**\n\n", if v.len() == 1 { "1 item diferente".to_string() } else { format!("{} itens diferentes", v.len()) });
             for a in v {
@@ -547,10 +562,10 @@ pub fn mostrar(ui: &mut Ui) {
     let instalado = servico::clamav_instalado();
     t.btnClam.set_enabled(ui, instalado);
     let texto_clam = match (&clam, instalado) {
-        (_, false) => format!("○ **O ClamAV não está instalado.** O Muralha não instala nada. Se quiser, rode no terminal:\n\n```\n{}\n```\n\nDepois volte aqui: o exame é só sob demanda, com prioridade baixa.", crate::modulos::vigia::clamav::COMO_INSTALAR),
+        (_, false) => format!("– **O ClamAV não está instalado.** O Muralha não instala nada. Se quiser, rode no terminal:\n\n```\n{}\n```\n\nDepois volte aqui: o exame é só sob demanda, com prioridade baixa.", crate::modulos::vigia::clamav::COMO_INSTALAR),
         (None, true) => "Escolha uma pasta (por exemplo, Downloads) e clique em Examinar. O ClamAV só lê os arquivos.".into(),
         (Some(Err(e)), _) => format!("✖ {}", md(e)),
-        (Some(Ok(v)), _) if v.is_empty() => "● Nada reconhecido como malicioso nessa pasta.".into(),
+        (Some(Ok(v)), _) if v.is_empty() => "✓ Nada reconhecido como malicioso nessa pasta.".into(),
         (Some(Ok(v)), _) => v.iter().map(detalhe).collect::<Vec<_>>().join("\n---\n"),
     };
     t.mdClam.set_text(ui, texto_clam);
@@ -569,7 +584,7 @@ fn mostrar_aviso(ui: &mut Ui) {
             let av = &gs[gi].avisos;
             match usize::try_from(t.lstAvisos.item_index(ui)).ok().and_then(|i| av.get(i)) {
                 Some(a) => detalhe(a),
-                None => "● Nada encontrado neste repositório.".into(),
+                None => "✓ Nada encontrado neste repositório.".into(),
             }
         }
     };
@@ -582,6 +597,9 @@ fn mudanca_escolhida(ui: &Ui) -> Option<crate::modulos::vigia::autoexec::Diferen
     let i = usize::try_from(t.lstMudancas.item_index(ui)).ok()?;
     tela(|x| x.auto.as_ref().and_then(|a| a.diferencas.get(i).cloned()))
 }
+
+/// O item que já recebeu o primeiro clique em Desativar (o segundo confirma).
+static DESATIVAR_PEDIDO: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
 // O detalhe da mudança escolhida (com "investigar" mostra o conteúdo inteiro)
 fn mostrar_mudanca(ui: &mut Ui) {
@@ -600,13 +618,52 @@ fn mostrar_mudanca(ui: &mut Ui) {
     t.btnInvestigar.set_enabled(ui, tem);
     let admin = d.as_ref().is_some_and(|d| servico::comando_admin(&d.item).is_some());
     t.btnDesativar.set_enabled(ui, d.as_ref().is_some_and(|d| d.tipo != Tipo::Removido) && (!grave || ok) && !admin);
+    // O pedido de confirmação vale só para o item em que foi feito
+    let pedido = DESATIVAR_PEDIDO.lock().ok().and_then(|g| g.clone());
+    if pedido.is_some() && pedido != d.as_ref().map(|d| d.chave.clone()) {
+        if let Ok(mut g) = DESATIVAR_PEDIDO.lock() {
+            *g = None;
+        }
+        t.btnDesativar.set_text(ui, "Desativar");
+    }
+    // Dicas que explicam por que um botão está desligado
+    let porque = if !tem {
+        "Escolha um item da lista primeiro"
+    } else if grave && !ok {
+        "Item grave: marque \"Entendi\" para liberar"
+    } else {
+        ""
+    };
+    t.btnAprovar.set_hint(ui, if porque.is_empty() { "Aceita o item como está na fotografia aprovada" } else { porque });
+    t.btnInvestigar.set_hint(ui, if tem { "Mostra o arquivo e o conteúdo, no topo do detalhe" } else { "Escolha um item da lista primeiro" });
+    t.btnDesativar.set_hint(
+        ui,
+        if admin {
+            "Precisa de administrador: rode o comando mostrado no detalhe"
+        } else if d.as_ref().is_some_and(|d| d.tipo == Tipo::Removido) {
+            "O item já foi removido: não há o que desativar"
+        } else if porque.is_empty() {
+            "Desativa o item (com confirmação e desfazer em Reativar)"
+        } else {
+            porque
+        },
+    );
     let texto = match (d, auto) {
         (_, None) => "Fotografando o que roda sozinho…".to_string(),
-        (None, Some(a)) if a.primeira => format!("● Primeira fotografia tirada: {} que rodam sozinhos. A partir de agora, o que aparecer de novo ou mudar vem para esta lista.", plural(a.total, "item", "itens")),
+        (None, Some(a)) if a.primeira => format!("✓ Primeira fotografia tirada: {} que rodam sozinhos. A partir de agora, o que aparecer de novo ou mudar vem para esta lista.", plural(a.total, "item", "itens")),
         (None, Some(a)) if !a.diferencas.is_empty() => format!("Escolha um item da lista ao lado ({}).", plural(a.diferencas.len(), "mudança", "mudanças")),
-        (None, Some(a)) => format!("● Nada mudou desde a fotografia aprovada ({} vigiados).", plural(a.total, "item", "itens")),
+        (None, Some(a)) => format!("✓ Nada mudou desde a fotografia aprovada ({} vigiados).", plural(a.total, "item", "itens")),
         (Some(d), _) => {
-            let mut s = detalhe(&d.aviso);
+            let mut s = String::new();
+            if investigando {
+                s += &format!("#### Investigar\n\n**Arquivo:** `{}`\n\n", d.item.caminho.split('#').next().unwrap_or("").replace('`', "'"));
+                match &d.item.conteudo {
+                    Some(c) => s += &format!("**Conteúdo atual:**\n\n```\n{}\n```\n\n", c.lines().take(40).collect::<Vec<_>>().join("\n").replace("```", "'''")),
+                    None => s += "Conteúdo grande ou binário: não mostrado.\n\n",
+                }
+                s += &format!("**Para olhar mais (você roda, só lê):** `{}`\n\n---\n\n", comando_investigar(&d.item));
+            }
+            s += &detalhe(&d.aviso);
             s += &format!("\n**Tipo:** {}\n", d.item.categoria.nome());
             let admin = servico::comando_admin(&d.item);
             if admin.is_some() {
@@ -619,14 +676,6 @@ fn mostrar_mudanca(ui: &mut Ui) {
             }
             if d.aviso.nivel <= Nivel::Alto && d.tipo != Tipo::Removido {
                 s += if admin.is_some() { "\n_Item grave: marque \"Entendi\" para liberar Aprovar. Desativar fica com você (comando acima)._\n" } else { "\n_Item grave: marque \"Entendi\" para liberar Aprovar e Desativar._\n" };
-            }
-            if investigando {
-                s += &format!("\n---\n#### Investigar\n\n**Arquivo:** `{}`\n\n", d.item.caminho.split('#').next().unwrap_or("").replace('`', "'"));
-                match &d.item.conteudo {
-                    Some(c) => s += &format!("**Conteúdo atual:**\n\n```\n{}\n```\n\n", c.lines().take(40).collect::<Vec<_>>().join("\n").replace("```", "'''")),
-                    None => s += "Conteúdo grande ou binário: não mostrado.\n\n",
-                }
-                s += &format!("**Para olhar mais (você roda, só lê):** `{}`\n", comando_investigar(&d.item));
             }
             s
         }

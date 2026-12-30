@@ -52,7 +52,7 @@ fn com_avaliacao(estado: &Estado, mudanca: &Mudanca, mut base: Risco) -> Risco {
             if i.nivel < base.nivel {
                 base.nivel = i.nivel;
             }
-            motivos.push(format!("{} {}", i.nivel.nome(), i.titulo.trim_start_matches("Firewall: ")));
+            motivos.push(format!("{}: {}", i.nivel.nome(), i.titulo.trim_start_matches("Firewall: ")));
         }
     }
     if !motivos.is_empty() {
@@ -145,10 +145,26 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
             ),
             Alcance::RedeDeCasa if tamanho_faixa(porta) > 1000 => r(
                 Nivel::Medio,
-                format!(
-                    "Faixa grande ({} portas) para todo aparelho da rede de casa. Da internet, não entra.",
-                    tamanho_faixa(porta)
-                ),
+                {
+                    let inicio: u32 = porta.porta.split('-').next().and_then(|a| a.trim().parse().ok()).unwrap_or(0);
+                    let sistema = if inicio < 1024 { " Inclui portas de sistema (abaixo de 1024), usadas por serviços do próprio PC." } else { "" };
+                    let ja: Vec<String> = estado
+                        .zona(zona)
+                        .map(|z| z.runtime.portas.iter().filter(|f| {
+                            let lim = |t: &str| -> (u32, u32) {
+                                let (a, b) = t.split_once('-').unwrap_or((t, t));
+                                (a.trim().parse().unwrap_or(0), b.trim().parse().unwrap_or(0))
+                            };
+                            let ((a, b), (c, d)) = (lim(&porta.porta), lim(&f.porta));
+                            f.protocolo == porta.protocolo && a <= d && c <= b
+                        }).map(|f| f.texto()).collect())
+                        .unwrap_or_default();
+                    let parte = if ja.is_empty() { String::new() } else { format!(" Parte já estava liberada ({}).", ja.join(", ")) };
+                    format!(
+                        "Faixa grande ({} portas) para todo aparelho da rede de casa. Da internet, não entra.{sistema}{parte}",
+                        tamanho_faixa(porta)
+                    )
+                },
             ),
             Alcance::RedeDeCasa => {
                 // Porta de um serviço sensível (SSH, Samba...): o mesmo nível que a Saúde dá
@@ -178,8 +194,8 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
                 "Só os contêineres do Docker alcançam esta zona.".into(),
             ),
             Alcance::Inativa => r(
-                Nivel::Baixo,
-                format!("A zona {zona} não tem interface nem origem: hoje não tem efeito."),
+                if tamanho_faixa(porta) > 1000 { Nivel::Medio } else { Nivel::Baixo },
+                format!("A zona {zona} não tem interface nem origem: hoje não tem efeito. A regra fica guardada e passa a valer se uma placa de rede ou origem for posta nessa zona depois."),
             ),
         },
         Mudanca::AbrirServico { zona, servico, .. } => {
@@ -220,7 +236,11 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
         ),
         Mudanca::FecharServico { servico, .. } => r(
             Nivel::Baixo,
-            format!("Fecha a entrada. Quem usava {servico} de outro aparelho para falar com este PC deixa de conseguir."),
+            if servico.ends_with("-client") {
+                format!("Fecha a entrada das respostas de {servico}: este PC pode deixar de ver o que os outros aparelhos da rede compartilham.")
+            } else {
+                format!("Fecha a entrada. Quem usava {servico} de outro aparelho para falar com este PC deixa de conseguir.")
+            },
         ),
         Mudanca::MoverInterface { interface, para, .. } => {
             // Sem zona de destino: volta a seguir a zona padrão
@@ -233,7 +253,8 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
             if aceita && real {
                 r(
                     Nivel::Critico,
-                    format!("A zona {para} aceita TUDO: a interface {interface} deixaria a internet entrar em qualquer porta deste PC."),
+                    format!("A zona {para} aceita TUDO: a interface {interface} deixaria a internet entrar em qualquer porta deste PC.{}",
+                        if estado.ssh.ativo && !estado.ssh.tem_chave { " Inclusive no SSH, que está ligado e entra com senha." } else { "" }),
                 )
             } else if real && !expostos.is_empty() {
                 r(
@@ -350,9 +371,19 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
             }
             r0
         }
+        // Volta a ligar no início do PC, mas continua parado agora (o inverso de "Não ligar ao iniciar")
+        Mudanca::SshDefinir { de, para } if !de.ativo && !para.ativo && para.no_boot => r(
+            Nivel::Medio,
+            "Continua parado agora, mas volta a LIGAR SOZINHO quando o PC iniciar.".into(),
+        ),
         Mudanca::SshDefinir { para, .. } if para.no_boot => r(
             Nivel::Medio,
-            "Desliga só agora: o SSH continua marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use o botão Desligar da seção SSH com \"Também ao iniciar o PC\" marcado.".into(),
+            "Desliga só agora: o SSH continua marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use \"Não ligar ao iniciar\" na seção SSH.".into(),
+        ),
+        // Já parado: só deixa de ligar sozinho no início do PC
+        Mudanca::SshDefinir { de, .. } if !de.ativo => r(
+            Nivel::Baixo,
+            "O SSH já está parado; agora ele também deixa de ligar sozinho quando o PC iniciar.".into(),
         ),
         Mudanca::SshDefinir { .. } => r(
             Nivel::Baixo,
@@ -361,7 +392,7 @@ fn risco_sem_aviso(estado: &Estado, mudanca: &Mudanca) -> Risco {
         Mudanca::Ssh { ligar: true, .. } => risco_ssh(estado),
         Mudanca::Ssh { ligar: false, no_boot: false } if estado.ssh.no_boot => r(
             Nivel::Medio,
-            "Desliga só até reiniciar: o SSH está marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, marque \"Também ao iniciar o PC\".".into(),
+            "Desliga só até reiniciar: o SSH está marcado para LIGAR SOZINHO quando o PC iniciar. Para desligar de vez, use \"Não ligar ao iniciar\" na seção SSH depois.".into(),
         ),
         Mudanca::Ssh { ligar: false, .. } => r(
             Nivel::Baixo,

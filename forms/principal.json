@@ -3,11 +3,11 @@
   "root": {
     "class": "Form",
     "name": "frmPrincipal",
-    "caption": "Muralha — firewall",
+    "caption": "Muralha — painel de proteção",
     "width": 1280,
     "height": 840,
     "min_width": 1100,
-    "min_height": 700,
+    "min_height": 800,
     "padding": 8,
     "on_show": "frmPrincipal_show",
     "children": [
@@ -44,13 +44,23 @@
         "on_error": "mcpQa_error"
       },
       {
-        "class": "NavigationRail",
-        "name": "navSecoes",
-        "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Proteção",
-        "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:verified_user",
-        "style": "sidebar",
-        "fab_icon": "",
-        "on_change": "navSecoes_change"
+        "class": "ScrollBox",
+        "name": "scrSecoes",
+        "align": "left",
+        "width": 96,
+        "children": [
+          {
+            "class": "NavigationRail",
+            "name": "navSecoes",
+            "align": "top",
+            "height": 748,
+            "items": "Saúde;Zonas;Ações;Presets;Histórico;Bloqueios;USB;SSH;Vigia;Assistente;Proteção",
+            "icons": "material:health_and_safety;material:layers;material:tune;material:checklist;material:history;material:block;material:usb;material:terminal;material:policy;material:smart_toy;material:verified_user",
+            "style": "sidebar",
+            "fab_icon": "",
+            "on_change": "navSecoes_change"
+          }
+        ]
       },
       {
         "class": "Panel",
@@ -146,7 +156,7 @@
             "class": "Button",
             "name": "btnUsbNovoBloquear",
             "align": "right",
-            "width": 110,
+            "width": 160,
             "style": "secondary",
             "text": "Bloquear",
             "margins": [
@@ -200,7 +210,7 @@
         "class": "FormStack",
         "name": "pilhaSecoes",
         "align": "client",
-        "tab_forms": "frmSaude;frmZonas;frmAcoes;frmPresets;frmHistorico;frmBloqueios;frmUsb;frmSsh;frmVigia;frmProtecao",
+        "tab_forms": "frmSaude;frmZonas;frmAcoes;frmPresets;frmHistorico;frmBloqueios;frmUsb;frmSsh;frmVigia;frmMcp;frmProtecao",
         "tab_index": 0,
         "margins": [
           16,
@@ -267,6 +277,7 @@
                 "width": 190,
                 "text": "Aplicar mudança",
                 "icon": "material:check",
+                "hint": "Aplica a mudança descrita acima (risco alto pede \"Entendi o risco\" marcado)",
                 "on_click": "btnConfirmar_click"
               },
               {

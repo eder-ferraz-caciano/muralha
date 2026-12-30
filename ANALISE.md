@@ -289,3 +289,22 @@ Calibração e apresentação:
 Ficou de fora:
 - **Tarball instalado × `integrity`:** exigiria o tarball original. O cache do npm é endereçado por hash, mas conferir byte a byte seria pesado e frágil.
 - **Caches globais** (`~/.npm`, `~/.cargo/registry`, `~/.m2`, `~/.gradle/caches`): fora da varredura por peso. Só os `build.rs` e proc-macros das crates incomuns usadas são lidos.
+
+## 12. v0.2: servidor MCP (29/12/2026)
+Decisões, registradas aqui; os detalhes estão em `docs/MCP.md`.
+- **Transporte só stdio** (`muralha --mcp`), sem 127.0.0.1. Um processo filho do cliente não
+  abre porta e evita autenticação local. O pedido aceitava stdio ou 127.0.0.1; ficou o mais
+  fechado.
+- **Processo separado da tela**, travado em só leitura. A tela e o MCP conversam só por arquivos
+  na pasta de dados: o interruptor, a fila de propostas (um arquivo por proposta, sem corrida
+  entre os processos) e o registro de auditoria (O_APPEND).
+- **Proposta = `Vec<Mudanca>`** montado pelo Muralha a partir do estado atual. Passa pela mesma
+  `confirmacao::pedir` (texto exato e risco) e pelo polkit. O motivo do assistente aparece como
+  citação de texto de fora.
+- **Sem macros do `rmcp`**: o servidor implementa `list_tools` e `call_tool` à mão, com esquema
+  JSON explícito. São menos dependências, e o despacho, a validação e a auditoria ficam num lugar
+  só (`ferramentas::chamar`), testável sem o protocolo.
+- **O MCP não usa a rede e não cria fotografia aprovada do Vigia**, para o assistente não aprovar
+  nada indiretamente.
+- **Auditoria:** append-only pelo código. A trava do kernel (`chattr +a`) é opcional e fica para
+  o dono rodar, porque pede root.

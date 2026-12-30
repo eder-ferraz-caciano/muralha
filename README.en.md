@@ -19,11 +19,12 @@ the firewall, SSH and USB always with a confirmation, an explained risk and undo
 | **Zonas** (Zones) | Every firewalld zone: who is in it and what it allows, in both layers. |
 | **Ações** (Actions) | Open/close ports or services, move interfaces or sources, panic mode, reload, logging of denied packets. |
 | **Presets** | Dev port for home only, SSH at home only, close everything from the internet, Samba at home only, log attempts. |
-| **Histórico** (History) | Everything Muralha applied, with undo (and redo). |
+| **Histórico** (History) | Everything Muralha applied to the firewall, USB and SSH, with undo (and redo). What the Vigia disables has its own list, with "Reativar" (re-enable). |
 | **Bloqueios** (Blocks) | Denied attempts read from the kernel journal (read-only). |
 | **USB** | Devices through USBGuard: allow once, always, or block; new-device prompt and an anti-lockout guard (blocking the keyboard in use reverts by itself after 60 s). |
 | **SSH** | Real server state, who can reach it, start/stop (now and at boot) and "home network only". |
 | **Vigia** (Watch) | Suspicious repositories and dependencies (git hooks, fsmonitor, VS Code tasks, npm install scripts, lockfiles downloading from elsewhere, typosquats, obfuscated code, Cargo/pip/Gradle sources, committed binaries), what started running by itself (systemd, autostart, cron, `.bashrc`, SSH keys, `ld.so.preload`…) with Approve/Investigate/Disable and undo, package integrity (`rpm -Va`) and optional ClamAV. Read-only; never runs anything from the projects. Optional OSV lookup (sends only name and version). |
+| **Assistente** (MCP) | Optional MCP server (off by default, stdio only): an AI assistant reads firewall, USB, SSH, blocked connections and Vigia, and **only proposes** changes that you review and apply in the app. Every call goes to an audit log; text from logs and repositories is marked as untrusted. See [docs/MCP.md](docs/MCP.md) (Portuguese). |
 
 Every change opens a confirmation screen with the exact text and the risk. The risk level comes
 from **a single evaluation** (before → after), the same one used by Health and Protection; HIGH or

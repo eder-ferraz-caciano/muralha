@@ -28,18 +28,21 @@ def gravar(caminho, dados):
         f.write("\n")
 
 # #region Principal
-SECOES = ["Saúde", "Zonas", "Ações", "Presets", "Histórico", "Bloqueios", "USB", "SSH", "Vigia", "Proteção"]
-ICONES = ["material:health_and_safety", "material:layers", "material:tune", "material:checklist", "material:history", "material:block", "material:usb", "material:terminal", "material:policy", "material:verified_user"]
-FORMS = ["frmSaude", "frmZonas", "frmAcoes", "frmPresets", "frmHistorico", "frmBloqueios", "frmUsb", "frmSsh", "frmVigia", "frmProtecao"]
-principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — firewall", width=1280, height=840,
-    min_width=1100, min_height=700, padding=8, on_show="frmPrincipal_show", filhos=[
+SECOES = ["Saúde", "Zonas", "Ações", "Presets", "Histórico", "Bloqueios", "USB", "SSH", "Vigia", "Assistente", "Proteção"]
+ICONES = ["material:health_and_safety", "material:layers", "material:tune", "material:checklist", "material:history", "material:block", "material:usb", "material:terminal", "material:policy", "material:smart_toy", "material:verified_user"]
+FORMS = ["frmSaude", "frmZonas", "frmAcoes", "frmPresets", "frmHistorico", "frmBloqueios", "frmUsb", "frmSsh", "frmVigia", "frmMcp", "frmProtecao"]
+principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — painel de proteção", width=1280, height=840,
+    min_width=1100, min_height=800, padding=8, on_show="frmPrincipal_show", filhos=[
     c("Timer", "tmrJanela", interval=200, enabled=True, on_timer="tmrJanela_timer"),
     c("Timer", "tmrUsb", interval=3000, enabled=True, on_timer="tmrUsb_timer"),
     c("Timer", "tmrVoltaUsb", interval=1000, enabled=False, on_timer="tmrVoltaUsb_timer"),
     c("McpServer", "mcpQa", active=False, server_name="muralha-qa", port=7371, expose_ui=True, token_env="MURALHA_QA_TOKEN",
       instructions="Servidor só para QA do Muralha: liga apenas na simulação (MURALHA_SIMULACAO=1) e com MURALHA_QA_TOKEN. Use as ferramentas de tela para navegar e testar.",
       on_error="mcpQa_error"),
-    c("NavigationRail", "navSecoes", items=";".join(SECOES), icons=";".join(ICONES), style="sidebar", fab_icon="", on_change="navSecoes_change"),
+    # O menu rola quando a janela é baixa demais para as 11 seções
+    c("ScrollBox", "scrSecoes", align="left", width=96, filhos=[
+        c("NavigationRail", "navSecoes", align="top", height=11 * 68, items=";".join(SECOES), icons=";".join(ICONES), style="sidebar", fab_icon="", on_change="navSecoes_change"),
+    ]),
     c("Panel", "pnlCabecalho", align="top", height=64, padding=[24, 12, 24, 8], filhos=[
         c("Button", "btnAtualizar", align="right", width=130, height=36, style="secondary", icon="material:refresh", text="Atualizar",
           hint="Ler o firewall de novo (F5)", margins=[8, 4, 0, 4], on_click="btnAtualizar_click"),
@@ -50,7 +53,7 @@ principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — 
         ]),
     ]),
     c("Panel", "pnlUsbNovo", style="card", align="top", height=64, visible=False, padding=[16, 10, 16, 10], margins=[16, 0, 16, 8], filhos=[
-        c("Button", "btnUsbNovoBloquear", align="right", width=110, style="secondary", text="Bloquear", margins=[8, 0, 0, 0], on_click="btnUsbNovoBloquear_click"),
+        c("Button", "btnUsbNovoBloquear", align="right", width=160, style="secondary", text="Bloquear", margins=[8, 0, 0, 0], on_click="btnUsbNovoBloquear_click"),
         c("Button", "btnUsbNovoSempre", align="right", width=130, style="secondary", text="Permitir sempre", margins=[8, 0, 0, 0], on_click="btnUsbNovoSempre_click"),
         c("Button", "btnUsbNovoUmaVez", align="right", width=150, text="Permitir uma vez", margins=[8, 0, 0, 0], on_click="btnUsbNovoUmaVez_click"),
         c("Label", "lblUsbNovo", align="client", wrap=True, v_align="center", text=""),
@@ -61,7 +64,7 @@ principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — 
         c("Label", "lblConfTitulo", align="top", height=30, style="title", text="Confirmar mudança"),
         c("Banner", "bnrConfRisco", align="top", auto_size=True, margins=[0, 8, 0, 8]),
         c("Panel", "pnlConfBotoes", align="bottom", height=44, margins=[0, 12, 0, 0], filhos=[
-            c("Button", "btnConfirmar", align="right", width=190, text="Aplicar mudança", icon="material:check", on_click="btnConfirmar_click"),
+            c("Button", "btnConfirmar", align="right", width=190, text="Aplicar mudança", icon="material:check", hint="Aplica a mudança descrita acima (risco alto pede \"Entendi o risco\" marcado)", on_click="btnConfirmar_click"),
             c("Button", "btnCancelar", align="right", width=120, style="secondary", text="Cancelar", cancel_button=True, margins=[0, 0, 8, 0], on_click="btnCancelar_click"),
             c("CheckBox", "chkEntendi", align="client", text="Entendi o risco", visible=False, on_change="chkEntendi_change"),
         ]),
@@ -75,9 +78,9 @@ gravar("forms/principal.json", principal)
 saude = form("frmSaude", "Saúde", [
     c("Banner", "bnrSituacao", align="top", auto_size=True, margins=[0, 0, 0, 12]),
     c("GridLayout", "grdKpis", align="top", height=104, row_height=104, columns=4, gap=12, filhos=[
-        kpi("kpiInternet", "Abertos para a internet", "fora DHCPv6 e mDNS, que são locais", False),
+        kpi("kpiInternet", "Abertos para a internet", "além de DHCPv6 e mDNS (locais, sempre listados ao lado)", False),
         kpi("kpiCasa", "Liberados para a rede de casa", "serviços e portas", True),
-        kpi("kpiAlertas", "Pontos de atenção", "médio ou pior", False),
+        kpi("kpiAlertas", "Pontos de atenção no firewall", "médio ou pior", False),
         kpi("kpiDiferencas", "Zonas com agora ≠ permanente", "somem ou voltam ao reiniciar", False),
     ]),
     c("GridLayout", "grdLados", align="top", height=200, row_height=200, columns=2, gap=12, margins=[0, 12, 0, 0], filhos=[
@@ -147,7 +150,7 @@ gravar("forms/acoes/acoes.json", acoes)
 
 # #region Presets
 presets = form("frmPresets", "Presets", [
-    cartao("pnlListaPresets", "Receitas seguras", [
+    cartao("pnlListaPresets", "Presets (receitas seguras)", [
         c("ListBox", "lstPresets", align="client", item_height=44, on_change="lstPresets_change"),
     ], align="left", width=360),
     c("Panel", "pnlPreset", style="card", align="client", margins=[12, 0, 0, 0], filhos=[
@@ -157,7 +160,7 @@ presets = form("frmPresets", "Presets", [
             c("Edit", "edtPortaPreset", align="left", width=220, label="Porta (TCP)", placeholder="ex.: 5173", on_change="edtPortaPreset_change"),
         ]),
         c("Panel", "pnlPresetBotoes", align="bottom", height=44, filhos=[
-            c("Button", "btnAplicarPreset", align="right", width=190, text="Revisar e aplicar", icon="material:fact_check", on_click="btnAplicarPreset_click"),
+            c("Button", "btnAplicarPreset", align="right", width=190, text="Revisar e aplicar", icon="material:fact_check", hint="Escolha um preset que ainda tenha algo a fazer; abre a confirmação", on_click="btnAplicarPreset_click"),
         ]),
         c("Label", "lblPreviaRotulo", align="top", height=20, style="caption", text="O que vai mudar", margins=[0, 8, 0, 0]),
         c("Markdown", "mdPrevia", text="", align="client"),
@@ -188,14 +191,14 @@ gravar("forms/historico/historico.json", historico)
 # #region Bloqueios
 bloqueios = form("frmBloqueios", "Bloqueios", [
     c("Panel", "pnlBloqueiosTopo", style="card", align="top", height=76, filhos=[
-        c("Button", "btnLerJournal", align="right", width=170, height=36, icon="material:manage_search", text="Ler o registro", on_click="btnLerJournal_click"),
+        c("Button", "btnLerJournal", align="right", width=170, height=36, icon="material:manage_search", text="Ler o registro", hint="Lê as tentativas bloqueadas das últimas 24 horas", on_click="btnLerJournal_click"),
         c("Label", "lblBloqueiosEstado", align="client", style="status", wrap=True, v_align="leading", text=""),
     ]),
     cartao("pnlOrigens", "Quem mais tentou", [c("Markdown", "mdOrigens", align="client", text="—")], align="right", width=320, margins=[12, 12, 0, 0]),
     c("Panel", "pnlTentativas", style="card", align="client", margins=[0, 12, 0, 0], filhos=[
         c("Label", "lblTentativasRotulo", align="top", height=20, style="caption", text="Tentativas bloqueadas (só leitura)"),
         c("EmptyState", "estBloqueios", align="client", icon="material:shield", title="Nada lido ainda",
-          text="Clique em \"Ler o registro\". Com o registro desligado, não há tentativas para mostrar."),
+          text="Clique em \"Ler o registro\" para ver as tentativas bloqueadas."),
         c("Markdown", "mdTentativas", align="client", visible=False, text=""),
     ]),
 ])
@@ -228,8 +231,10 @@ gravar("forms/usb/usb.json", usb)
 # #region SSH
 ssh = form("frmSsh", "SSH", [
     c("Panel", "pnlSshTopo", style="card", align="top", height=96, filhos=[
-        c("Panel", "pnlSshBotoes", align="right", width=470, filhos=[
+        c("Panel", "pnlSshBotoes", align="right", width=560, filhos=[
             c("Button", "btnSshCasa", align="right", width=200, style="secondary", icon="material:home", text="Só para a rede de casa", margins=[8, 0, 0, 0], on_click="btnSshCasa_click"),
+            c("Button", "btnSshBoot", align="right", width=180, style="secondary", icon="material:block", text="Não ligar ao iniciar", visible=False,
+              hint="Tira o SSH do início do PC (continua desligado agora)", margins=[8, 0, 0, 0], on_click="btnSshBoot_click"),
             c("Button", "btnSshLigar", align="right", width=150, icon="material:power_settings_new", text="Ligar", on_click="btnSshLigar_click"),
             c("CheckBox", "chkSshBoot", align="bottom", height=28, text="Também ao iniciar o PC", checked=False),
         ]),
@@ -303,14 +308,14 @@ vigia = form("frmVigia", "Vigia", [
                 c("Label", "lblExame", align="client", style="status", wrap=True, v_align="center", text="Ainda não examinado."),
             ]),
             c("Panel", "pnlInspecionar", align="bottom", height=60, margins=[0, 8, 0, 0], filhos=[
-                c("Button", "btnInspecionar", align="right", width=230, style="secondary", icon="material:troubleshoot", text="Inspecionar antes de instalar", margins=[8, 18, 0, 0], on_click="btnInspecionar_click"),
+                c("Button", "btnInspecionar", align="right", width=230, style="secondary", icon="material:troubleshoot", text="Inspecionar antes de instalar", hint="Lê a pasta de um projeto baixado e aponta scripts e dependências suspeitas, sem rodar nada", margins=[8, 18, 0, 0], on_click="btnInspecionar_click"),
                 c("Edit", "edtInspecionar", align="client", label="Projeto que você acabou de clonar (pasta)", placeholder="ex.: ~/Downloads/projeto"),
             ]),
             c("Panel", "pnlConfigVigia", align="bottom", height=96, margins=[0, 8, 0, 0], filhos=[
-                c("Switch", "swtInternet", align="bottom", height=32, text="Consultas na internet: OSV (só nome e versão dos pacotes) e checksum oficial do Gradle", on_change="swtInternet_change"),
+                c("Switch", "swtInternet", align="bottom", height=32, text="Consultar a internet (OSV e checksum do Gradle)", hint="Envia só o nome e a versão dos pacotes ao OSV e baixa o checksum oficial do Gradle", on_change="swtInternet_change"),
                 c("Panel", "pnlPastas", align="client", filhos=[
                     c("Button", "btnPastas", align="right", width=110, style="secondary", text="Salvar", margins=[8, 18, 0, 0], on_click="btnPastas_click"),
-                    c("Edit", "edtPastas", align="client", label="Pastas vigiadas (separe com ;)", placeholder="~/Documentos/GitHub"),
+                    c("Edit", "edtPastas", align="client", label="Pastas vigiadas (separe com ; ou ,)", placeholder="~/Documentos/GitHub"),
                 ]),
             ]),
             c("ListBox", "lstRepos", align="client", item_height=44, on_change="lstRepos_change"),
@@ -331,7 +336,7 @@ vigia = form("frmVigia", "Vigia", [
             c("Panel", "pnlDesativados", align="bottom", height=150, margins=[0, 8, 0, 0], filhos=[
                 c("Label", "lblDesativadosRotulo", align="top", height=20, style="caption", text="Desativados pelo Muralha (com desfazer)"),
                 c("Panel", "pnlDesatBotoes", align="bottom", height=40, filhos=[
-                    c("Button", "btnReativar", align="right", width=140, style="secondary", icon="material:undo", text="Reativar", on_click="btnReativar_click"),
+                    c("Button", "btnReativar", align="right", width=140, style="secondary", icon="material:undo", text="Reativar", hint="Escolha um item desativado para religá-lo", on_click="btnReativar_click"),
                     c("Button", "btnFotografar", align="left", width=170, style="secondary", icon="material:refresh", text="Olhar de novo", on_click="btnFotografar_click"),
                 ]),
                 c("ListBox", "lstDesativados", align="client", item_height=36),
@@ -359,6 +364,32 @@ vigia = form("frmVigia", "Vigia", [
 gravar("forms/vigia/vigia.json", vigia)
 # #endregion
 
+# #region Assistente (MCP)
+mcp = form("frmMcp", "Assistente", [
+    c("Timer", "tmrMcp", interval=2000, enabled=True, on_timer="tmrMcp_timer"),
+    c("Banner", "bnrMcp", align="top", auto_size=True, margins=[0, 0, 0, 12]),
+    c("Panel", "pnlMcpTopo", style="card", align="top", height=84, filhos=[
+        c("Switch", "swtMcp", align="top", height=32, text="Permitir que um assistente de IA leia o Muralha e proponha mudanças (MCP)", on_change="swtMcp_change"),
+        c("Label", "lblMcpEstado", align="client", style="status", wrap=True, v_align="center", text=""),
+    ]),
+    c("Panel", "pnlMcpDireita", align="right", width=420, margins=[12, 12, 0, 0], filhos=[
+        cartao("pnlMcpComo", "Como conectar o assistente", [c("Markdown", "mdMcpComo", align="client", text="", selectable=True)], align="top", height=210),
+        cartao("pnlMcpAuditoria", "Registro de auditoria (cada chamada; só acrescenta)", [c("Markdown", "mdAuditoria", align="client", text="", selectable=True)], align="client", margins=[0, 12, 0, 0]),
+    ]),
+    c("Panel", "pnlPropostas", style="card", align="client", margins=[0, 12, 0, 0], filhos=[
+        c("Label", "lblPropostasRotulo", align="top", height=20, style="caption", text="Propostas do assistente: nada é aplicado sem você"),
+        c("Panel", "pnlPropBotoes", align="bottom", height=44, margins=[0, 8, 0, 0], filhos=[
+            c("Button", "btnRevisar", align="right", width=190, icon="material:fact_check", text="Revisar e aplicar…", on_click="btnRevisar_click"),
+            c("Button", "btnRecusar", align="right", width=130, style="secondary", icon="material:close", text="Recusar", margins=[0, 0, 8, 0], on_click="btnRecusar_click"),
+            c("Label", "lblPropostas", align="client", style="status", wrap=True, v_align="center", text=""),
+        ]),
+        c("ListBox", "lstPropostas", align="top", height=140, item_height=44, on_change="lstPropostas_change"),
+        c("Markdown", "mdProposta", align="client", text="", selectable=True, margins=[0, 8, 0, 0]),
+    ]),
+])
+gravar("forms/mcp/mcp.json", mcp)
+# #endregion
+
 # #region Projeto
 p = os.path.join(RAIZ, "Muralha.aylisproj")
 proj = json.load(open(p))
@@ -366,7 +397,7 @@ arquivos = {"frmPrincipal": "forms/principal.json", "frmSaude": "forms/saude/sau
             "frmAcoes": "forms/acoes/acoes.json", "frmPresets": "forms/presets/presets.json",
             "frmHistorico": "forms/historico/historico.json", "frmBloqueios": "forms/bloqueios/bloqueios.json",
             "frmUsb": "forms/usb/usb.json", "frmSsh": "forms/ssh/ssh.json",
-            "frmVigia": "forms/vigia/vigia.json", "frmProtecao": "forms/protecao/protecao.json"}
+            "frmVigia": "forms/vigia/vigia.json", "frmMcp": "forms/mcp/mcp.json", "frmProtecao": "forms/protecao/protecao.json"}
 proj["forms"] = [{"name": n, "file": f, "auto_create": n == "frmPrincipal"} for n, f in arquivos.items()]
 json.dump(proj, open(p, "w"), indent=2, ensure_ascii=False)
 # #endregion
