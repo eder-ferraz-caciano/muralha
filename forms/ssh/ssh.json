@@ -40,6 +40,24 @@
               },
               {
                 "class": "Button",
+                "name": "btnSshBoot",
+                "align": "right",
+                "width": 190,
+                "style": "secondary",
+                "icon": "material:block",
+                "text": "Não ligar ao iniciar",
+                "visible": false,
+                "hint": "Tira o SSH do início do PC (continua desligado agora)",
+                "margins": [
+                  8,
+                  0,
+                  0,
+                  0
+                ],
+                "on_click": "btnSshBoot_click"
+              },
+              {
+                "class": "Button",
                 "name": "btnSshLigar",
                 "align": "right",
                 "width": 150,

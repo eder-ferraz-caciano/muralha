@@ -52,7 +52,7 @@ fn com_avaliacao(estado: &Estado, mudanca: &Mudanca, mut base: Risco) -> Risco {
             if i.nivel < base.nivel {
                 base.nivel = i.nivel;
             }
-            motivos.push(format!("{} {}", i.nivel.nome(), i.titulo.trim_start_matches("Firewall: ")));
+            motivos.push(format!("{}: {}", i.nivel.nome(), i.titulo.trim_start_matches("Firewall: ")));
         }
     }
     if !motivos.is_empty() {

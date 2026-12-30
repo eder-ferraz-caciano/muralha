@@ -22,14 +22,21 @@ impl FrmBloqueios {
     // Lê o journal em segundo plano
     pub fn btnLerJournal_click(&mut self, ui: &mut Ui, sender: crate::generated::Button) {
         sender.set_enabled(ui, false);
-        self.lblBloqueiosEstado.set_text(ui, "Lendo o registro do sistema (journal)…");
+        self.lblBloqueiosEstado.set_text(ui, "Lendo o registro do sistema (journal)… Pode levar até um minuto num journal grande.");
+        // O centro também diz que está lendo (não "Nada lido ainda")
+        self.estBloqueios.set_visible(ui, true);
+        self.mdTentativas.set_visible(ui, false);
+        self.estBloqueios.set_title(ui, "Lendo o registro…");
+        self.estBloqueios.set_text(ui, "Procurando as tentativas recusadas das últimas 24 horas no journal do kernel. Só leitura; você pode usar as outras seções enquanto isso.");
         let form = self.form.id();
-        ui.background(form, journal::ler, move |ui, resultado| {
+        ui.background(form, || journal::ler_periodo(24), move |ui, resultado| {
             sender.set_enabled(ui, true);
             match resultado {
                 Ok(lista) => mostrar_tentativas(ui, &lista),
                 Err(erro) => {
                     if let Some(t) = FrmBloqueios::components(ui) {
+                        t.estBloqueios.set_title(ui, "Não deu para ler o registro");
+                        t.estBloqueios.set_text(ui, &erro);
                         t.lblBloqueiosEstado.set_text(ui, format!("✖ {erro}"));
                     }
                 }
@@ -49,9 +56,17 @@ impl FrmBloqueios {
 fn estado_registro() -> String {
     match conexao::ultimo().map(|e| e.log_negados) {
         Some(v) if v == "off" => "O registro de bloqueios está DESLIGADO: o firewall bloqueia, mas não anota. Ligue em Presets → \"Registrar tentativas bloqueadas\" ou em Ações → Registro de bloqueios.".into(),
-        Some(v) => format!("Registro ligado ({}). Mostra as últimas {} linhas do registro do sistema (journal do kernel).", nome_log(&v), journal::LIMITE),
+        Some(v) => format!("Registro ligado ({}). Mostra até {} tentativas das últimas 24 horas do registro do sistema (journal do kernel).", nome_log(&v), journal::LIMITE),
         None => String::new(),
     }
+}
+
+// A data no mesmo formato do resto do app (dd/mm/aaaa hh:mm:ss)
+fn data_curta(iso: &str) -> String {
+    chrono::DateTime::parse_from_str(iso, "%Y-%m-%dT%H:%M:%S%z")
+        .or_else(|_| chrono::DateTime::parse_from_rfc3339(iso))
+        .map(|d| d.with_timezone(&chrono::Local).format("%d/%m/%Y %H:%M:%S").to_string())
+        .unwrap_or_else(|_| iso.to_string())
 }
 
 // O resultado da leitura
@@ -79,7 +94,7 @@ pub fn mostrar_tentativas(ui: &mut Ui, lista: &[Tentativa]) {
     for x in lista.iter().take(200) {
         texto += &format!(
             "| {} | `{}` | {} {} | {} | {} | {} |\n",
-            md(&x.quando),
+            md(&data_curta(&x.quando)),
             md(&x.origem),
             md(&x.porta),
             md(&x.protocolo),
@@ -104,7 +119,7 @@ pub fn mostrar(ui: &mut Ui, _estado: &crate::modulos::firewall::modelo::Estado) 
         return;
     };
     // O estado vazio também acompanha o registro
-    if t.estBloqueios.visible(ui) {
+    if t.estBloqueios.visible(ui) && !t.estBloqueios.title(ui).starts_with("Lendo") {
         let ligado = conexao::ultimo().is_some_and(|e| e.log_negados != "off");
         let texto = match (t.estBloqueios.title(ui) == "Nenhuma tentativa no registro", ligado) {
             (true, true) => "O registro está ligado, mas ninguém foi bloqueado ainda (ou o registro foi limpo).",

@@ -3,7 +3,7 @@
   "root": {
     "class": "Form",
     "name": "frmPrincipal",
-    "caption": "Muralha — firewall",
+    "caption": "Muralha — painel de proteção",
     "width": 1280,
     "height": 840,
     "min_width": 1100,

@@ -276,7 +276,8 @@
                     "name": "swtInternet",
                     "align": "bottom",
                     "height": 32,
-                    "text": "Consultas na internet: OSV (só nome e versão dos pacotes) e checksum oficial do Gradle",
+                    "text": "Consultar a internet (OSV e checksum do Gradle)",
+                    "hint": "Envia só o nome e a versão dos pacotes ao OSV e baixa o checksum oficial do Gradle",
                     "on_change": "swtInternet_change"
                   },
                   {

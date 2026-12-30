@@ -96,6 +96,7 @@ pub fn register(ui: &mut Ui) {
     ui.register_form_class("frmSsh", FrmSsh::bind);
     ui.register_handler("frmSsh.frmSsh_show", aylis::prelude::instances::form_handler(FrmSsh::frmSsh_show));
     ui.register_handler("frmSsh.btnSshCasa_click", aylis::prelude::instances::form_handler(FrmSsh::btnSshCasa_click));
+    ui.register_handler("frmSsh.btnSshBoot_click", aylis::prelude::instances::form_handler(FrmSsh::btnSshBoot_click));
     ui.register_handler("frmSsh.btnSshLigar_click", aylis::prelude::instances::form_handler(FrmSsh::btnSshLigar_click));
     ui.register_form_class("frmVigia", FrmVigia::bind);
     ui.register_handler("frmVigia.frmVigia_show", aylis::prelude::instances::form_handler(FrmVigia::frmVigia_show));

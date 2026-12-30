@@ -82,6 +82,10 @@ pub fn conferir_pasta(texto: &str) -> Result<PathBuf, String> {
     if !p.is_dir() {
         return Err(format!("A pasta \"{}\" não existe.", p.display()));
     }
+    // Sem permissão de leitura, "nada encontrado" seria falsa tranquilidade
+    if std::fs::read_dir(&p).is_err() {
+        return Err(format!("Não tenho permissão para ler a pasta \"{}\": nada foi examinado.", p.display()));
+    }
     Ok(p)
 }
 

@@ -19,7 +19,7 @@ the firewall, SSH and USB always with a confirmation, an explained risk and undo
 | **Zonas** (Zones) | Every firewalld zone: who is in it and what it allows, in both layers. |
 | **Ações** (Actions) | Open/close ports or services, move interfaces or sources, panic mode, reload, logging of denied packets. |
 | **Presets** | Dev port for home only, SSH at home only, close everything from the internet, Samba at home only, log attempts. |
-| **Histórico** (History) | Everything Muralha applied, with undo (and redo). |
+| **Histórico** (History) | Everything Muralha applied to the firewall, USB and SSH, with undo (and redo). What the Vigia disables has its own list, with "Reativar" (re-enable). |
 | **Bloqueios** (Blocks) | Denied attempts read from the kernel journal (read-only). |
 | **USB** | Devices through USBGuard: allow once, always, or block; new-device prompt and an anti-lockout guard (blocking the keyboard in use reverts by itself after 60 s). |
 | **SSH** | Real server state, who can reach it, start/stop (now and at boot) and "home network only". |

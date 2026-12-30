@@ -292,7 +292,7 @@ fn mostrar_proposta(ui: &mut Ui) {
             md(&valida.and_then(|v| v.err()).unwrap_or_default()),
             p.id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').collect::<String>()
         ),
-        None if fila().is_empty() => "Quando o assistente propuser uma mudança, ela aparece aqui. **Nada é aplicado sem você**: \"Revisar e aplicar…\" abre a mesma confirmação das outras telas, com o texto exato e o risco, e o sistema pede a sua senha.".to_string(),
+        None if fila().is_empty() => "Quando o assistente propuser uma mudança, ela aparece aqui. **Nada é aplicado sem você**: \"Revisar e aplicar…\" abre a mesma confirmação das outras telas, com o texto exato e o risco; se o sistema pedir, a senha vai na janela dele.".to_string(),
         None => "Escolha uma proposta da lista.".to_string(),
         Some(p) => {
             let r = valida.and_then(|v| v.ok()).unwrap_or_default();

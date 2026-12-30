@@ -31,7 +31,7 @@ def gravar(caminho, dados):
 SECOES = ["Saúde", "Zonas", "Ações", "Presets", "Histórico", "Bloqueios", "USB", "SSH", "Vigia", "Assistente", "Proteção"]
 ICONES = ["material:health_and_safety", "material:layers", "material:tune", "material:checklist", "material:history", "material:block", "material:usb", "material:terminal", "material:policy", "material:smart_toy", "material:verified_user"]
 FORMS = ["frmSaude", "frmZonas", "frmAcoes", "frmPresets", "frmHistorico", "frmBloqueios", "frmUsb", "frmSsh", "frmVigia", "frmMcp", "frmProtecao"]
-principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — firewall", width=1280, height=840,
+principal = {"aylis": 1, "root": c("Form", "frmPrincipal", caption="Muralha — painel de proteção", width=1280, height=840,
     min_width=1100, min_height=800, padding=8, on_show="frmPrincipal_show", filhos=[
     c("Timer", "tmrJanela", interval=200, enabled=True, on_timer="tmrJanela_timer"),
     c("Timer", "tmrUsb", interval=3000, enabled=True, on_timer="tmrUsb_timer"),
@@ -78,9 +78,9 @@ gravar("forms/principal.json", principal)
 saude = form("frmSaude", "Saúde", [
     c("Banner", "bnrSituacao", align="top", auto_size=True, margins=[0, 0, 0, 12]),
     c("GridLayout", "grdKpis", align="top", height=104, row_height=104, columns=4, gap=12, filhos=[
-        kpi("kpiInternet", "Abertos para a internet", "fora DHCPv6 e mDNS, que são locais", False),
+        kpi("kpiInternet", "Abertos para a internet", "além de DHCPv6 e mDNS (locais, sempre listados ao lado)", False),
         kpi("kpiCasa", "Liberados para a rede de casa", "serviços e portas", True),
-        kpi("kpiAlertas", "Pontos de atenção", "médio ou pior", False),
+        kpi("kpiAlertas", "Pontos de atenção no firewall", "médio ou pior", False),
         kpi("kpiDiferencas", "Zonas com agora ≠ permanente", "somem ou voltam ao reiniciar", False),
     ]),
     c("GridLayout", "grdLados", align="top", height=200, row_height=200, columns=2, gap=12, margins=[0, 12, 0, 0], filhos=[
@@ -150,7 +150,7 @@ gravar("forms/acoes/acoes.json", acoes)
 
 # #region Presets
 presets = form("frmPresets", "Presets", [
-    cartao("pnlListaPresets", "Receitas seguras", [
+    cartao("pnlListaPresets", "Presets (receitas seguras)", [
         c("ListBox", "lstPresets", align="client", item_height=44, on_change="lstPresets_change"),
     ], align="left", width=360),
     c("Panel", "pnlPreset", style="card", align="client", margins=[12, 0, 0, 0], filhos=[
@@ -233,6 +233,8 @@ ssh = form("frmSsh", "SSH", [
     c("Panel", "pnlSshTopo", style="card", align="top", height=96, filhos=[
         c("Panel", "pnlSshBotoes", align="right", width=470, filhos=[
             c("Button", "btnSshCasa", align="right", width=200, style="secondary", icon="material:home", text="Só para a rede de casa", margins=[8, 0, 0, 0], on_click="btnSshCasa_click"),
+            c("Button", "btnSshBoot", align="right", width=190, style="secondary", icon="material:block", text="Não ligar ao iniciar", visible=False,
+              hint="Tira o SSH do início do PC (continua desligado agora)", margins=[8, 0, 0, 0], on_click="btnSshBoot_click"),
             c("Button", "btnSshLigar", align="right", width=150, icon="material:power_settings_new", text="Ligar", on_click="btnSshLigar_click"),
             c("CheckBox", "chkSshBoot", align="bottom", height=28, text="Também ao iniciar o PC", checked=False),
         ]),
@@ -310,7 +312,7 @@ vigia = form("frmVigia", "Vigia", [
                 c("Edit", "edtInspecionar", align="client", label="Projeto que você acabou de clonar (pasta)", placeholder="ex.: ~/Downloads/projeto"),
             ]),
             c("Panel", "pnlConfigVigia", align="bottom", height=96, margins=[0, 8, 0, 0], filhos=[
-                c("Switch", "swtInternet", align="bottom", height=32, text="Consultas na internet: OSV (só nome e versão dos pacotes) e checksum oficial do Gradle", on_change="swtInternet_change"),
+                c("Switch", "swtInternet", align="bottom", height=32, text="Consultar a internet (OSV e checksum do Gradle)", hint="Envia só o nome e a versão dos pacotes ao OSV e baixa o checksum oficial do Gradle", on_change="swtInternet_change"),
                 c("Panel", "pnlPastas", align="client", filhos=[
                     c("Button", "btnPastas", align="right", width=110, style="secondary", text="Salvar", margins=[8, 18, 0, 0], on_click="btnPastas_click"),
                     c("Edit", "edtPastas", align="client", label="Pastas vigiadas (separe com ;)", placeholder="~/Documentos/GitHub"),

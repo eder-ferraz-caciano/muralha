@@ -16,7 +16,7 @@ USB sempre com confirmação, risco explicado e desfazer.
 | **Zonas** | Cada zona do firewalld: quem está nela e o que libera, nas duas camadas. |
 | **Ações** | Abrir/fechar porta ou serviço, mover interface ou origem, modo pânico, recarregar, registro de bloqueios. |
 | **Presets** | Porta de dev só para a rede de casa, SSH só em casa, fechar tudo da internet, Samba só em casa, registrar tentativas. |
-| **Histórico** | Tudo que o Muralha aplicou, com desfazer (e refazer). |
+| **Histórico** | Tudo que o Muralha aplicou no firewall, no USB e no SSH, com desfazer (e refazer). O que o Vigia desativa tem a própria lista, com "Reativar". |
 | **Bloqueios** | Tentativas recusadas, lidas do journal do kernel (só leitura). |
 | **USB** | Dispositivos pelo USBGuard: permitir uma vez, sempre, ou bloquear; aviso de dispositivo novo e trava contra se trancar fora (bloquear o teclado em uso se desfaz sozinho em 60 s). |
 | **SSH** | Estado real do servidor, quem alcança, ligar/desligar (agora e no boot) e "só para a rede de casa". |

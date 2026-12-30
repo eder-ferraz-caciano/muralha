@@ -76,7 +76,7 @@ fn escolhido<'a>(ui: &Ui, usb: &'a EstadoUsb) -> Option<&'a Dispositivo> {
 // A linha da lista: marca, nome e o que diz ser
 fn linha(d: &Dispositivo) -> String {
     let marca = match d.politica {
-        Politica::Permitir => "●",
+        Politica::Permitir => "✓",
         _ => "○",
     };
     let nome = if d.nome.is_empty() { d.codigo.as_str() } else { d.nome.as_str() };
@@ -157,7 +157,7 @@ fn mostrar_detalhe(ui: &mut Ui, usb: &EstadoUsb) {
         texto += "\n▲▲ **Atenção:** um pendrive que também diz ser teclado é o golpe \"BadUSB\": ele pode digitar comandos sozinho.\n";
     }
     if d.entrada_confiavel() && d.politica == Politica::Permitir {
-        texto += "\n● Este é um teclado/mouse. Bloquear pede confirmação forte e se desfaz sozinho em 60 s, a não ser que você clique em \"Manter bloqueado\" (com outro teclado ou mouse).\n";
+        texto += "\n• Este é um teclado/mouse. Bloquear pede confirmação forte e se desfaz sozinho em 60 s, a não ser que você clique em \"Manter bloqueado\" (com outro teclado ou mouse).\n";
     }
     t.mdUsb.set_text(ui, texto);
     t.btnUsbUmaVez.set_enabled(ui, d.politica != Politica::Permitir);
@@ -277,9 +277,12 @@ fn avisar_novo(ui: &mut Ui, d: &Dispositivo) {
         ui,
         format!("USB novo conectado e bloqueado: \"{}\", que diz ser {}.{alerta}", if d.nome.is_empty() { &d.codigo } else { &d.nome }, d.tipo()),
     );
+    // Dispositivo desconhecido: o destaque é deixar bloqueado, não permitir
     p.btnUsbNovoUmaVez.set_text(ui, "Permitir uma vez");
+    p.btnUsbNovoUmaVez.set_style(ui, crate::generated::ButtonStyle::Secondary);
     p.btnUsbNovoSempre.set_visible(ui, true);
-    p.btnUsbNovoBloquear.set_text(ui, "Manter bloqueado");
+    p.btnUsbNovoBloquear.set_text(ui, "Deixar bloqueado");
+    p.btnUsbNovoBloquear.set_style(ui, crate::generated::ButtonStyle::Default);
     p.pnlUsbNovo.set_visible(ui, true);
 }
 
@@ -381,8 +384,10 @@ pub fn depois_de_aplicar(ui: &mut Ui, antes: &Estado, lote: &[Mudanca], registro
         AVISO_GUARDADO.with(|g| g.set(Some(id)));
     }
     p.btnUsbNovoUmaVez.set_text(ui, "Manter bloqueado");
+    p.btnUsbNovoUmaVez.set_style(ui, crate::generated::ButtonStyle::Default);
     p.btnUsbNovoSempre.set_visible(ui, false);
     p.btnUsbNovoBloquear.set_text(ui, "Desfazer agora");
+    p.btnUsbNovoBloquear.set_style(ui, crate::generated::ButtonStyle::Secondary);
     mostrar_volta(ui, PRAZO_VOLTA);
     p.pnlUsbNovo.set_visible(ui, true);
     p.tmrVoltaUsb.set_enabled(ui, true);
