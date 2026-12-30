@@ -429,9 +429,17 @@ pub fn clamav(pasta: &str) -> Result<Vec<Aviso>, String> {
     if pasta.trim().is_empty() {
         return Err("Escreva a pasta a examinar.".into());
     }
-    let p = conferir_pasta(pasta)?;
-    // O antivírus aceita /tmp ou ~/Downloads, mas não a raiz nem a pessoal inteira (levaria horas)
+    // Sem "//" no meio do caminho mostrado
+    let p: PathBuf = conferir_pasta(pasta)?.components().collect();
+    // O antivírus aceita /tmp, /media, /mnt ou ~/Downloads; não a raiz, a pessoal inteira, pastas do
+    // sistema de primeiro nível (/usr, /etc) nem as virtuais (/proc, /sys, /dev, /run)
     let canon = std::fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
+    let primeiro = canon.components().nth(1).map(|c| c.as_os_str().to_string_lossy().to_string()).unwrap_or_default();
+    if ["proc", "sys", "dev", "run"].contains(&primeiro.as_str())
+        || (canon.components().count() == 2 && !["tmp", "media", "mnt", "srv"].contains(&primeiro.as_str()))
+    {
+        return Err(format!("\"{}\" não serve para o antivírus: escolha uma pasta com arquivos seus, como ~/Downloads.", p.display()));
+    }
     let casa = std::env::var_os("HOME").map(PathBuf::from).map(|c| std::fs::canonicalize(&c).unwrap_or(c));
     if canon == std::path::Path::new("/") || casa.is_some_and(|c| c.starts_with(&canon)) {
         return Err(format!("\"{}\" é grande demais para o antivírus: escolha uma pasta, como ~/Downloads.", p.display()));

@@ -192,9 +192,9 @@ pub fn mostrar(ui: &mut Ui, estado: &Estado) {
             e.protocolo,
             md(&e.processo),
             if e.so_local {
-                "– só deste PC"
+                "só deste PC"
             } else if estado.panico {
-                "– cortado pelo modo pânico"
+                "cortado pelo modo pânico"
             } else if crate::modulos::protecao::nota::internet_alcanca(estado, e.porta, &e.protocolo) {
                 "▲ a INTERNET alcança"
             } else {
@@ -226,7 +226,7 @@ fn mostrar_item(ui: &mut Ui, itens: &[Item]) {
                 None => {
                     t.btnFazerItem.set_enabled(ui, false);
                     t.btnFazerItem.set_text(ui, "Fazer agora");
-                    t.btnFazerItem.set_hint(ui, "Este ponto não tem ação automática: siga a explicação ao lado");
+                    t.btnFazerItem.set_hint(ui, "Este ponto não tem ação automática: siga a explicação acima");
                     t.lblItemDica.set_text(ui, "Este ponto não tem ação automática segura: siga a explicação acima.");
                 }
             }

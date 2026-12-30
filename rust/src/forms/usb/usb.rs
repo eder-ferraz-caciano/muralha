@@ -288,6 +288,9 @@ fn avisar_novo(ui: &mut Ui, d: &Dispositivo) {
     p.btnUsbNovoSempre.set_visible(ui, true);
     p.btnUsbNovoBloquear.set_text(ui, "Deixar bloqueado");
     p.btnUsbNovoBloquear.set_style(ui, crate::generated::ButtonStyle::Default);
+    p.btnUsbNovoUmaVez.set_hint(ui, "Libera até ele ser desligado (pede confirmação)");
+    p.btnUsbNovoSempre.set_hint(ui, "Libera e lembra deste dispositivo (pede confirmação)");
+    p.btnUsbNovoBloquear.set_hint(ui, "Fecha o aviso; o dispositivo continua bloqueado");
     p.pnlUsbNovo.set_visible(ui, true);
 }
 
@@ -396,6 +399,8 @@ pub fn depois_de_aplicar(ui: &mut Ui, antes: &Estado, lote: &[Mudanca], registro
     p.btnUsbNovoSempre.set_visible(ui, false);
     p.btnUsbNovoBloquear.set_text(ui, "Desfazer agora");
     p.btnUsbNovoBloquear.set_style(ui, crate::generated::ButtonStyle::Secondary);
+    p.btnUsbNovoUmaVez.set_hint(ui, "Fica como está: o dispositivo segue bloqueado");
+    p.btnUsbNovoBloquear.set_hint(ui, "Volta a liberar o dispositivo agora");
     mostrar_volta(ui, PRAZO_VOLTA);
     p.pnlUsbNovo.set_visible(ui, true);
     p.tmrVoltaUsb.set_enabled(ui, true);
